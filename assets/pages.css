@@ -1,0 +1,36 @@
+*, *::before, *::after { box-sizing:border-box; }
+body.stApp { margin:0; min-height:100vh; }
+main.stMain { margin-inline:auto; padding-top:clamp(1.25rem,4vw,3rem); }
+.static-stack { display:flex; flex-direction:column; gap:var(--gap); }
+.static-wrapper,.static-plot { min-width:0; }
+.static-stack > :is(h1,h2,p),[data-testid="stCaptionContainer"] p { margin:0; }
+.stMain h1 { font-size:clamp(30px,4vw,44px); line-height:1.15; margin:0; letter-spacing:-.02em; }
+.static-plot { width:100%; overflow:hidden; }
+.st-key-chart_period_toolbar details { position:relative; }
+.static-periods { display:flex; flex-wrap:wrap; gap:.2rem; }
+.static-periods button,.static-custom summary,.static-dates button {
+  min-height:var(--touch); border:1px solid var(--edge); border-radius:.45rem;
+  padding:.55rem .65rem; background:var(--surface); color:var(--ink); cursor:pointer; font:inherit;
+}
+.static-periods [aria-pressed="true"],.static-custom summary,.static-dates button { background:var(--blue-soft); }
+.static-dates {
+  position:absolute; z-index:2; top:calc(100% + .35rem); left:0; display:grid; gap:.4rem;
+  background:var(--surface); padding:.75rem; border:1px solid var(--edge); border-radius:.5rem;
+  box-shadow:var(--shadow);
+}
+.static-dates input { display:block; min-height:2.5rem; font:inherit; }
+.static-dates label { display:grid; gap:.2rem; }
+.snapshot-note { background:var(--amber-soft); border-radius:.5rem; padding:.75rem 1rem; }
+[class*="st-key-overview-"] [data-testid="stColumn"] > .static-wrapper { height:100%; }
+:is([class*="st-key-chart-"],[class*="st-key-table-"]) { height:100%; }
+[class*="st-key-overview-"] [class*="st-key-comparison-intro-"] { min-height:6rem; }
+[class*="st-key-overview-"]:not(.st-key-overview-price) [class*="st-key-comparison-intro-"] { min-height:9.25rem; }
+.st-key-turn_chart button { cursor:pointer; }
+.st-key-turn_highlight { gap:.45rem; }
+@container market-comparison (max-width: 980px) {
+  [class*="st-key-overview-"] [class*="st-key-comparison-intro-"] { min-height:0; }
+}
+@media (max-width:640px) {
+  .static-periods button,.static-custom summary { font-size:16px; }
+  .st-key-turn_chart [data-testid="stButtonGroup"] [role="group"] { flex-wrap:wrap; }
+}
