@@ -2,9 +2,17 @@
 
 const legacyPages = new Map([
     ["quote", "drawdown.html"], ["drawdown", "drawdown.html"],
-    ["status", "status.html"], ["analogs", "analogs.html"], ["turn", "turn.html"],
+    ["status", "status.html"], ["indicators", "indicators.html"], ["analogs", "analogs.html"], ["turn", "turn.html"],
 ]);
 const legacyPage = new URLSearchParams(location.search).get("page");
+if (new URLSearchParams(location.search).get("from") === "analogs" &&
+    ["drawdown", "indicators"].includes(document.querySelector(".stMain")?.dataset.page)) {
+    const back = document.querySelector(".detail-back");
+    if (back) {
+        back.href = "analogs.html#indicator-notes-title";
+        back.lastChild.textContent = " К данным аналога";
+    }
+}
 if (!location.pathname.endsWith(".html") || location.pathname.endsWith("/index.html")) {
     if (legacyPages.has(legacyPage)) location.replace(legacyPages.get(legacyPage));
 }
@@ -19,6 +27,30 @@ const horizontalAxis = /^xaxis\d*$/;
 const verticalAxis = /^yaxis\d*$/;
 const sourceLayouts = new WeakMap();
 const chartSeries = new WeakMap();
+
+function turnAxisTicks(range, annotations) {
+    const [low, high] = range;
+    const span = high - low;
+    if (!(span > 0)) return [];
+    const base = 10 ** Math.floor(Math.log10(span / 4));
+    const step = [1, 2, 5, 10].map(value => value * base).find(value => value >= span / 4);
+    const values = [];
+    for (let value = Math.ceil(low / step) * step; value <= high; value += step) {
+        values.push(Number(value.toPrecision(10)));
+    }
+    return values;
+}
+
+function turnLabelOffset(value, range, height) {
+    const [low, high] = range;
+    const span = high - low;
+    if (!(span > 0) || !(height > 0)) return 0;
+    const position = (value - low) / span * height;
+    const ticks = turnAxisTicks(range);
+    const candidates = [0, 24, -24, 36, -36].filter(shift => position + shift >= 12 && position + shift <= height - 12);
+    const distance = shift => ticks.length ? Math.min(...ticks.map(tick => Math.abs((value - tick) / span * height + shift))) : Infinity;
+    return candidates.find(shift => distance(shift) >= 20) ?? candidates.sort((a,b) => distance(b) - distance(a))[0] ?? 0;
+}
 
 function paddedDateRange(range) {
     const start = Date.parse(`${range[0]}T00:00:00Z`);
@@ -67,7 +99,21 @@ function periodAxisRanges(series, layout, range) {
 }
 
 function chartLayoutForWidth(layout, width) {
-    if (width > compactChartWidth) return layout;
+    if (width > compactChartWidth) {
+        if (!document.querySelector('[data-page="turn"]') || layout.yaxis2?.overlaying !== "y") return layout;
+        const enabled = new Set([...document.querySelectorAll('[data-trace][aria-pressed="true"]')].map(button => button.dataset.trace));
+        const annotations = (layout.annotations || []).map(note => {
+            const endpoint = (note.name === "Сценарий 1" || note.name === "Сценарий 2") && note.text?.includes("<br>");
+            return endpoint ? { ...note, xref:"paper", x:1, xanchor:"left", xshift:5,
+                yshift:turnLabelOffset(note.y, layout.yaxis.range, (layout.height || 500) - (layout.margin?.t || 0) - (layout.margin?.b || 0)),
+                text:note.text.split("<br>").slice(0,2).map((part,index) => index ? part.split(" ")[0] : part).join("<br>") } : { ...note };
+        });
+        annotations.push({name:"axis-title", xref:"paper", yref:"paper", x:1, y:.5, xshift:100,
+            text:layout.yaxis?.title?.text || "", textangle:90, showarrow:false, font:{size:13, color:"#203548"}});
+        return { ...layout, margin:{ ...layout.margin, r:120 }, annotations,
+            yaxis:{ ...layout.yaxis, title:{text:""}, side:"right", tickmode:"array",
+                tickvals:turnAxisTicks(layout.yaxis.range, (layout.annotations || []).filter(note => enabled.has(note.name))) } };
+    }
 
     const compact = { ...layout, width, margin: { ...layout.margin } };
     const pairedDates = layout.xaxis?.tickmode === "array";
@@ -84,18 +130,18 @@ function chartLayoutForWidth(layout, width) {
         compact.height = Math.min(330, Math.max(280, Math.round(width * .78)));
         compact.margin.l = 48;
         const analogVisible = document.querySelector('[data-trace="Исторический аналог"]')?.getAttribute("aria-pressed") === "true";
-        compact.margin.r = analogVisible ? 48 : 16;
+        compact.margin.r = 85;
         compact.hoverlabel = { ...layout.hoverlabel, font: { ...layout.hoverlabel?.font, size: 12 } };
         compact.margin.t = 18;
-        compact.margin.b = 58;
+        compact.margin.b = 78;
     }
     for (const [name, axis] of Object.entries(layout)) {
         if (horizontalAxis.test(name)) {
             compact[name] = { ...axis, tickfont: { ...axis.tickfont, size: 13 } };
             if (axis.tickmode === "array") {
-                compact[name].tickangle = 0;
+                compact[name].tickangle = mobileReversal ? -35 : 0;
                 compact[name].tickfont.size = 12;
-                if (width <= narrowDateWidth && axis.tickvals?.length === 4 && axis.ticktext?.length === 4) {
+                if ((width <= narrowDateWidth || mobileReversal) && axis.tickvals?.length === 4 && axis.ticktext?.length === 4) {
                     const visibleIndices = [0, 1, 3];
                     compact[name].tickvals = visibleIndices.map(index => axis.tickvals[index]);
                     compact[name].ticktext = visibleIndices.map(index => axis.ticktext[index]);
@@ -110,6 +156,12 @@ function chartLayoutForWidth(layout, width) {
                 compact[name].title = { ...axis.title, standoff: 4, font: { ...axis.title.font, size: 13 } };
             }
         }
+    }
+    if (mobileReversal && compact.yaxis) {
+        compact.yaxis.title = { text:"" };
+        const enabled = new Set([...document.querySelectorAll('[data-trace][aria-pressed="true"]')].map(button => button.dataset.trace));
+        compact.yaxis.tickmode = "array";
+        compact.yaxis.tickvals = turnAxisTicks(layout.yaxis.range, (layout.annotations || []).filter(note => enabled.has(note.name)));
     }
     if (mobileReversal && compact.xaxis?.range) {
         const [left, right] = compact.xaxis.range;
@@ -132,10 +184,17 @@ function chartLayoutForWidth(layout, width) {
         const visible = new Set([...document.querySelectorAll('[data-trace][aria-pressed="true"]')].map(button => button.dataset.trace));
         const scenarios = compact.annotations.filter(note => (note.name === "Сценарий 1" || note.name === "Сценарий 2") && visible.has(note.name));
         const minimum = scenarios.reduce((best, note) => !best || note.y < best.y ? note : best, null);
-        compact.annotations = [current, minimum].filter(Boolean).map(note => ({
-            ...note, xanchor: "center", xshift: 0, yshift: 18, borderpad: 2,
-            font: { ...note.font, size: 13 }
+        const endpoints = scenarios.filter(note => note.xanchor === "right" && note.text?.includes('<br>'));
+        const analogVisible = visible.has("Исторический аналог");
+        compact.annotations = [current, minimum, ...endpoints].filter((note, index, list) => note && list.indexOf(note) === index).map(note => ({
+            ...note, ...(endpoints.includes(note) ? {xref:"paper", x:1, xanchor:"left"} : {xanchor:"center"}),
+            xshift: endpoints.includes(note) ? 5 : 0,
+            yshift: endpoints.includes(note) ? turnLabelOffset(note.y, layout.yaxis.range, compact.height - compact.margin.t - compact.margin.b) : 18, borderpad: 2,
+            text: endpoints.includes(note) ? note.text.split('<br>').slice(0,2).map((part,index) => index ? part.split(' ')[0] : part).join('<br>') : note.text,
+            font: { ...note.font, size: 11 }
         }));
+        compact.annotations.push({name:"axis-title", xref:"paper", yref:"paper", x:1, y:.5, xshift:68,
+            text:layout.yaxis?.title?.text || "", textangle:90, showarrow:false, font:{size:11, color:"#203548"}});
     }
     return compact;
 }
@@ -144,7 +203,7 @@ function visibleAnnotations(chart, layout) {
     if (chart.id !== "forward_path") return layout.annotations;
     const visible = new Set([...document.querySelectorAll('[data-trace][aria-pressed="true"]')]
         .map(button => button.dataset.trace));
-    return layout.annotations?.filter(note => visible.has(note.name));
+    return layout.annotations?.filter(note => note.name === "axis-title" || visible.has(note.name));
 }
 
 function watchChartWidth(chart, original, initialWidth) {
@@ -175,12 +234,12 @@ function watchChartWidth(chart, original, initialWidth) {
         };
         if (chart.id === "forward_path") {
             const analogVisible = document.querySelector('[data-trace="Исторический аналог"]')?.getAttribute("aria-pressed") === "true";
-            update["yaxis.side"] = width <= compactChartWidth && !analogVisible ? "left" : "right";
+            update["yaxis.side"] = "right";
             update["yaxis2.visible"] = width > compactChartWidth || analogVisible;
         }
         for (const [name, axis] of Object.entries(layout)) {
             if (horizontalAxis.test(name) || verticalAxis.test(name)) {
-                for (const property of ["nticks", "tickangle", "tickfont", "tickvals", "ticktext", "title"]) {
+                for (const property of ["nticks", "tickmode", "tickangle", "tickfont", "tickvals", "ticktext", "title"]) {
                     update[name + "." + property] = axis[property] ?? null;
                 }
             }
@@ -244,7 +303,7 @@ async function showCharts() {
         }
         const rendered = structuredClone(chartLayoutForWidth(layout, width));
         if (chart.id === "forward_path" && width <= compactChartWidth) {
-            rendered.yaxis.side = "left";
+            rendered.yaxis.side = "right";
             rendered.yaxis2.visible = false;
         }
         await Plotly.newPlot(chart, data, rendered, { responsive: true, displayModeBar: false });
@@ -252,105 +311,19 @@ async function showCharts() {
         return chart;
     }));
 
+    if (location.hash.startsWith("#indicator-")) {
+        document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    }
     const turnChart = charts.find(chart => chart.id === "forward_path");
     if (turnChart) {
         const fitTurnChart = () => {
             if (window.innerWidth <= 920) return;
             const available = Math.floor(window.innerHeight - turnChart.getBoundingClientRect().top - 20);
-            const height = Math.min(500, Math.max(280, available));
+            const height = Math.min(650, Math.max(450, available));
             if (turnChart.layout.height !== height) Plotly.relayout(turnChart, { height });
         };
         fitTurnChart();
         window.addEventListener("resize", fitTurnChart);
-        const periodButtons = [...document.querySelectorAll("[data-turn-period]")];
-        const datePanel = document.querySelector(".turn-date-custom");
-        const form = datePanel?.querySelector("form");
-        const points = new Map();
-        const analogDates = new Map();
-        const isoDate = value => {
-            const match = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(value || "");
-            return match ? `${match[3]}-${match[2]}-${match[1]}` : null;
-        };
-        for (const trace of turnChart.data) {
-            if (trace.mode === "markers" || !trace.customdata) continue;
-            trace.x.forEach((offset, index) => {
-                const datum = trace.customdata[index];
-                if (trace.name === "Текущий период" || trace.legendgroup === "scenarios") {
-                    const date = isoDate(datum[0]);
-                    if (date) points.set(offset, date);
-                }
-                if (trace.name === "Исторический аналог") analogDates.set(offset, isoDate(datum[0]));
-                if (trace.legendgroup === "scenarios") analogDates.set(offset, isoDate(datum[2]));
-            });
-        }
-        const ordered = [...points].sort((a, b) => a[0] - b[0]);
-        if (form && ordered.length > 1) {
-            const { start, end } = form.elements;
-            const first = ordered[0][1], last = ordered.at(-1)[1];
-            start.min = end.min = first;
-            start.max = end.max = last;
-            const initialLeft = sourceLayouts.get(turnChart).xaxis.range?.[0];
-            start.value = ordered.find(([offset]) => offset >= initialLeft)?.[1] || first;
-            end.value = last;
-            const shortDate = date => date ? `${date.slice(8,10)}.${date.slice(5,7)}.${date.slice(2,4)}` : "";
-            const applyDates = (from, to, preset) => {
-                const matching = ordered.filter(([, date]) => date >= from && date <= to);
-                if (matching.length < 2) {
-                    end.setCustomValidity("Выберите период минимум из двух торговых дат");
-                    end.reportValidity();
-                    return false;
-                }
-                end.setCustomValidity("");
-                const left = matching[0][0], right = matching.at(-1)[0];
-                const indexes = [...new Set([0, Math.round((matching.length - 1) / 3), Math.round(2 * (matching.length - 1) / 3), matching.length - 1])];
-                const tickvals = indexes.map(index => matching[index][0]);
-                const ticktext = indexes.map(index => {
-                    const [offset, date] = matching[index];
-                    const analog = analogDates.get(offset);
-                    return shortDate(date) + (analog ? `<br>${shortDate(analog)}` : "");
-                });
-                const axis = sourceLayouts.get(turnChart).xaxis;
-                Object.assign(axis, {range: [left, right], tickvals, ticktext});
-                const layout = sourceLayouts.get(turnChart);
-                const ratio = layout.yaxis.range[1] / layout.yaxis2.range[1];
-                const values = [];
-                for (const trace of turnChart.data) {
-                    if (trace.mode === "markers" || !trace.customdata) continue;
-                    trace.x.forEach((offset, index) => {
-                        if (offset < left || offset > right) return;
-                        const value = trace.customdata[index]?.[trace.legendgroup === "scenarios" ? 3 : 2];
-                        if (Number.isFinite(value)) values.push(trace.name === "Исторический аналог" ? value * ratio : value);
-                    });
-                }
-                const extra = Math.max(1, (right - left) * .04);
-                const update = {"xaxis.range": [left - extra, right + extra], "xaxis.tickvals": tickvals, "xaxis.ticktext": ticktext};
-                if (values.length) {
-                    const low = Math.min(...values), high = Math.max(...values);
-                    const padding = Math.max((high - low) * .13, high * .015);
-                    const range = [low - padding, high + padding];
-                    update["yaxis.range"] = range;
-                    update["yaxis2.range"] = range.map(value => value / ratio);
-                }
-                Plotly.relayout(turnChart, update);
-                start.value = matching[0][1]; end.value = matching.at(-1)[1];
-                periodButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.turnPeriod === preset)));
-                return true;
-            };
-            const current = turnChart.data.find(trace => trace.name === "Текущий период");
-            const latest = isoDate(current?.customdata?.at(-1)?.[0]) || last;
-            for (const button of periodButtons) {
-                const preset = button.dataset.turnPeriod;
-                const cutoff = new Date(`${latest}T00:00:00Z`);
-                if (preset !== "MAX") cutoff.setUTCMonth(cutoff.getUTCMonth() - parseInt(preset) * (preset.endsWith("Y") ? 12 : 1));
-                const from = preset === "MAX" ? first : cutoff.toISOString().slice(0, 10);
-                button.addEventListener("click", () => applyDates(from < first ? first : from, last, preset));
-            }
-            form.addEventListener("input", () => end.setCustomValidity(""));
-            form.addEventListener("submit", event => {
-                event.preventDefault();
-                if (applyDates(start.value, end.value, null)) datePanel.open = false;
-            });
-        }
         const buttons = [...document.querySelectorAll("[data-trace]")];
         const scenarioCards = [...document.querySelectorAll("[data-scenario]")];
         const mobileChart = () => turnChart.clientWidth <= compactChartWidth;
@@ -391,12 +364,13 @@ async function showCharts() {
             const updates = { annotations: visibleAnnotations(turnChart, layout) || [] };
             if (mobileChart()) {
                 const analogVisible = visible.has("Исторический аналог");
-                updates["yaxis.side"] = analogVisible ? "right" : "left";
+                updates["yaxis.side"] = "right";
                 updates["yaxis2.visible"] = analogVisible;
-                updates["margin.r"] = analogVisible ? 48 : 16;
+                updates["margin.r"] = 85;
             }
             await Plotly.update(turnChart, { visible: turnChart.data.map(trace => visible.has(trace.meta || trace.name)) }, updates);
             await emphasizeScenario();
+            turnChart.dispatchEvent(new Event("turn-lines-changed"));
         }
         for (const card of scenarioCards) {
             card.addEventListener('click', async () => {
@@ -427,14 +401,17 @@ async function showCharts() {
     }
 
     if (!ranges) return;
-    const buttons = [...document.querySelectorAll("[data-period]")];
-    const form = document.querySelector("#chart-dates");
-    const { start, end } = form.elements;
+    for (const toolbar of document.querySelectorAll(".chart-toolbar-group")) {
+    const buttons = [...toolbar.querySelectorAll("[data-period]")];
+    const form = toolbar.querySelector(".static-dates");
+    const start = form.querySelector('[name="start"]');
+    const end = form.querySelector('[name="end"]');
+    const targets = toolbar.dataset.chartTarget ? charts.filter(chart => chart.id === toolbar.dataset.chartTarget) : charts;
     function applyRange(range, preset) {
         for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.period === preset));
         [start.value, end.value] = range;
         end.setCustomValidity("");
-        for (const chart of charts) {
+        for (const chart of targets) {
             const update = {};
             for (const axis of Object.keys(chart.layout).filter(key => horizontalAxis.test(key))) {
                 update[axis + ".range"] = paddedDateRange(range);
@@ -453,7 +430,8 @@ async function showCharts() {
     for (const button of buttons) {
         button.addEventListener("click", () => applyRange(ranges[button.dataset.period], button.dataset.period));
     }
-    bindChartDates(document.querySelector('[aria-controls="chart-dates"]'), form, applyRange);
+    bindChartDates(toolbar.querySelector(".static-custom"), form, applyRange);
+    }
 }
 
 showCharts().catch(error => {
