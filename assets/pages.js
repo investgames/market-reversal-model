@@ -210,7 +210,7 @@ function watchChartWidth(chart, original, initialWidth) {
     const size = width => width <= narrowDateWidth ? "narrow" : width <= compactChartWidth ? "compact" : "wide";
     let currentSize = size(initialWidth);
     let currentWidth = initialWidth;
-    let managedWidth = currentSize !== "wide";
+    let managedWidth = currentSize !== "wide" || chart.id === "forward_path";
     const observer = new ResizeObserver(([entry]) => {
         const width = Math.floor(entry.contentRect.width);
         if (!width || width === currentWidth) return;
@@ -246,7 +246,7 @@ function watchChartWidth(chart, original, initialWidth) {
         }
         Plotly.relayout(chart, update);
     });
-    observer.observe(chart);
+    observer.observe(chart.id === "forward_path" ? chart.parentElement : chart);
 }
 
 function bindChartDates(button, form, applyRange) {
