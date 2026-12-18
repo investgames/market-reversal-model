@@ -1006,13 +1006,12 @@
 .indicator-reference .indicator-chart-link::after { content:"→"; }
 .indicator-reference .indicator-chart-link:hover { background:#dcebf7; }
 .indicator-reference .indicator-chart-link:focus-visible { outline:2px solid #426eaa; outline-offset:2px; }
-.indicator-reference tbody tr:first-child .indicator-chart-link { font-size:.8em; }
 .indicator-reference td[data-label="Источник"],.indicator-reference td[data-label="Источник"] a { color:#718493; font-weight:400; font-size:.88em; }
 @media (min-width:641px) and (max-width:1100px) {
-  .indicator-reference th:nth-child(1) { width:24%; }
-  .indicator-reference th:nth-child(2) { width:26%; }
+  .indicator-reference th:nth-child(1) { width:28%; }
+  .indicator-reference th:nth-child(2) { width:24%; }
   .indicator-reference th:nth-child(3) { width:17%; }
-  .indicator-reference th:nth-child(4) { width:21%; }
+  .indicator-reference th:nth-child(4) { width:19%; }
   .indicator-reference th:nth-child(5) { width:12%; }
   .indicator-reference th,.indicator-reference td { padding:.45rem .35rem; overflow-wrap:anywhere; }
   .indicator-reference tbody th { white-space:normal; }
