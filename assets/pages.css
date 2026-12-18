@@ -710,6 +710,15 @@ main.stMain { margin-inline:auto; padding-top:clamp(1.25rem,4vw,3rem); }
 .stMain[data-page="status"] .status-reason-figures dt { font-size:clamp(16px,1.3vw,21px); }
 .stMain[data-page="status"] .status-reason-figures strong { font-size:clamp(28px,2.8vw,40px); }
 .stMain[data-page="status"] .status-reason-figures dd :is(.status-comparison-date,.status-comparison-duration) { font-size:clamp(14px,1.1vw,18px); }
+@media (min-width:641px) {
+  .stMain[data-page="status"] .status-reason { padding:1rem 1.15rem; gap:.75rem; }
+  .stMain[data-page="status"] .status-reason h2.comparison-title { font-size:clamp(23px,2vw,29px); }
+  .stMain[data-page="status"] .status-reason-figures { gap:0 .7rem; }
+  .stMain[data-page="status"] .status-reason-figures > div { padding:.85rem 1rem; }
+  .stMain[data-page="status"] .status-reason-figures dt { font-size:clamp(18px,1.45vw,23px); }
+  .stMain[data-page="status"] .status-reason-figures strong { font-size:clamp(34px,3vw,46px); }
+  .stMain[data-page="status"] .status-reason-figures dd :is(.status-comparison-date,.status-comparison-duration) { font-size:clamp(16px,1.2vw,19px); }
+}
 .stMain[data-page="indicators"] .status-signals-list > div { gap:.15rem .45rem; padding:.45rem .6rem; }
 @media (max-width:850px) {
   .stMain[data-page="indicators"] .status-signals-list { gap:.35rem; }
