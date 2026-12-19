@@ -10,7 +10,16 @@ if (new URLSearchParams(location.search).get("from") === "analogs" &&
     const back = document.querySelector(".detail-back");
     if (back) {
         back.href = "analogs.html#indicator-notes-title";
-        back.lastChild.textContent = " К данным аналога";
+        back.lastChild.textContent = " Назад";
+    }
+}
+if (new URLSearchParams(location.search).get("from") === "status" &&
+    ["analogs", "indicators"].includes(document.querySelector(".stMain")?.dataset.page)) {
+    const back = document.querySelector(".detail-back");
+    if (back) {
+        const anchor = document.querySelector(".stMain")?.dataset.page === "analogs" ? "status-periods" : "status-indicators";
+        back.href = `status.html#${anchor}`;
+        back.lastChild.textContent = " Назад";
     }
 }
 if (!location.pathname.endsWith(".html") || location.pathname.endsWith("/index.html")) {
@@ -50,6 +59,18 @@ function turnLabelOffset(value, range, height) {
     const candidates = [0, 24, -24, 36, -36].filter(shift => position + shift >= 12 && position + shift <= height - 12);
     const distance = shift => ticks.length ? Math.min(...ticks.map(tick => Math.abs((value - tick) / span * height + shift))) : Infinity;
     return candidates.find(shift => distance(shift) >= 20) ?? candidates.sort((a,b) => distance(b) - distance(a))[0] ?? 0;
+}
+
+function arrangeTurnLabels(notes, range, height) {
+    if (!range || !(height > 0) || !(range[1] > range[0])) return;
+    const labels = notes.filter(note => note.xref === "paper" && (note.name === "Сценарий 1" || note.name === "Сценарий 2" || note.name?.startsWith("BBG ")) && Number.isFinite(note.y));
+    const span = range[1] - range[0];
+    const minimum = 14, maximum = Math.max(minimum, height - 14);
+    const gap = Math.min(37, labels.length > 1 ? (maximum - minimum) / (labels.length - 1) : 37);
+    const ordered = labels.map(note => ({note, natural:(note.y - range[0]) / span * height})).sort((a,b) => a.natural - b.natural);
+    ordered.forEach((item,index) => { item.position = Math.max(minimum + index * gap, Math.min(maximum - (ordered.length - 1 - index) * gap, item.natural)); if (index) item.position = Math.max(item.position, ordered[index-1].position + gap); });
+    for (let i=ordered.length-2; i>=0; i--) ordered[i].position = Math.min(ordered[i].position, ordered[i+1].position-gap);
+    ordered.forEach(item => { item.note.yshift = item.position - item.natural; });
 }
 
 function paddedDateRange(range) {
@@ -103,15 +124,16 @@ function chartLayoutForWidth(layout, width) {
         if (!document.querySelector('[data-page="turn"]') || layout.yaxis2?.overlaying !== "y") return layout;
         const enabled = new Set([...document.querySelectorAll('[data-trace][aria-pressed="true"]')].map(button => button.dataset.trace));
         const annotations = (layout.annotations || []).map(note => {
-            const endpoint = (note.name === "Сценарий 1" || note.name === "Сценарий 2") && note.text?.includes("<br>");
-            return endpoint ? { ...note, xref:"paper", x:1, xanchor:"left", xshift:5,
-                yshift:turnLabelOffset(note.y, layout.yaxis.range, (layout.height || 500) - (layout.margin?.t || 0) - (layout.margin?.b || 0)),
+            const endpoint = (note.name === "Сценарий 1" || note.name === "Сценарий 2" || note.name?.startsWith("BBG ")) && note.text?.includes("<br>");
+            return endpoint ? { ...note, xref:"paper", x:1, xanchor:"left", xshift:35,
+                yshift:note.name === "BBG медиана" ? -34 : turnLabelOffset(note.y, layout.yaxis.range, (layout.height || 500) - (layout.margin?.t || 0) - (layout.margin?.b || 0)),
                 text:note.text.split("<br>").slice(0,2).map((part,index) => index ? part.split(" ")[0] : part).join("<br>") } : { ...note };
         });
-        annotations.push({name:"axis-title", xref:"paper", yref:"paper", x:1, y:.5, xshift:100,
+        arrangeTurnLabels(annotations.filter(note => enabled.has(note.name)), layout.yaxis.range, (layout.height || 500) - (layout.margin?.t || 0) - (layout.margin?.b || 0));
+        annotations.push({name:"axis-title", xref:"paper", yref:"paper", x:1, y:.5, xshift:122,
             text:layout.yaxis?.title?.text || "", textangle:90, showarrow:false, font:{size:13, color:"#203548"}});
-        return { ...layout, margin:{ ...layout.margin, r:120 }, annotations,
-            yaxis:{ ...layout.yaxis, title:{text:""}, side:"right", tickmode:"array",
+        return { ...layout, margin:{ ...layout.margin, r:140 }, annotations,
+            yaxis:{ ...layout.yaxis, title:{text:""}, side:"right", tickmode:"array", tickfont:{...layout.yaxis.tickfont, size:11},
                 tickvals:turnAxisTicks(layout.yaxis.range, (layout.annotations || []).filter(note => enabled.has(note.name))) } };
     }
 
@@ -130,7 +152,7 @@ function chartLayoutForWidth(layout, width) {
         compact.height = Math.min(330, Math.max(280, Math.round(width * .78)));
         compact.margin.l = 48;
         const analogVisible = document.querySelector('[data-trace="Исторический аналог"]')?.getAttribute("aria-pressed") === "true";
-        compact.margin.r = 85;
+        compact.margin.r = 125;
         compact.hoverlabel = { ...layout.hoverlabel, font: { ...layout.hoverlabel?.font, size: 12 } };
         compact.margin.t = 18;
         compact.margin.b = 78;
@@ -159,6 +181,7 @@ function chartLayoutForWidth(layout, width) {
     }
     if (mobileReversal && compact.yaxis) {
         compact.yaxis.title = { text:"" };
+        compact.yaxis.tickfont = { ...compact.yaxis.tickfont, size:10 };
         const enabled = new Set([...document.querySelectorAll('[data-trace][aria-pressed="true"]')].map(button => button.dataset.trace));
         compact.yaxis.tickmode = "array";
         compact.yaxis.tickvals = turnAxisTicks(layout.yaxis.range, (layout.annotations || []).filter(note => enabled.has(note.name)));
@@ -183,17 +206,19 @@ function chartLayoutForWidth(layout, width) {
         const current = compact.annotations.find(note => note.name === "Текущий период" && note.x === 0);
         const visible = new Set([...document.querySelectorAll('[data-trace][aria-pressed="true"]')].map(button => button.dataset.trace));
         const scenarios = compact.annotations.filter(note => (note.name === "Сценарий 1" || note.name === "Сценарий 2") && visible.has(note.name));
+        const bbg = compact.annotations.filter(note => note.name?.startsWith("BBG ") && visible.has(note.name));
         const minimum = scenarios.reduce((best, note) => !best || note.y < best.y ? note : best, null);
-        const endpoints = scenarios.filter(note => note.xanchor === "right" && note.text?.includes('<br>'));
+        const endpoints = [...scenarios, ...bbg].filter(note => note.xanchor === "right" && note.text?.includes('<br>'));
         const analogVisible = visible.has("Исторический аналог");
         compact.annotations = [current, minimum, ...endpoints].filter((note, index, list) => note && list.indexOf(note) === index).map(note => ({
             ...note, ...(endpoints.includes(note) ? {xref:"paper", x:1, xanchor:"left"} : {xanchor:"center"}),
-            xshift: endpoints.includes(note) ? 5 : 0,
-            yshift: endpoints.includes(note) ? turnLabelOffset(note.y, layout.yaxis.range, compact.height - compact.margin.t - compact.margin.b) : 18, borderpad: 2,
+            xshift: endpoints.includes(note) ? 30 : 0,
+            yshift: endpoints.includes(note) ? (note.name === "BBG медиана" ? -34 : turnLabelOffset(note.y, layout.yaxis.range, compact.height - compact.margin.t - compact.margin.b)) : 18, borderpad: 2,
             text: endpoints.includes(note) ? note.text.split('<br>').slice(0,2).map((part,index) => index ? part.split(' ')[0] : part).join('<br>') : note.text,
             font: { ...note.font, size: 11 }
         }));
-        compact.annotations.push({name:"axis-title", xref:"paper", yref:"paper", x:1, y:.5, xshift:68,
+        arrangeTurnLabels(compact.annotations, layout.yaxis.range, compact.height - compact.margin.t - compact.margin.b);
+        compact.annotations.push({name:"axis-title", xref:"paper", yref:"paper", x:1, y:.5, xshift:108,
             text:layout.yaxis?.title?.text || "", textangle:90, showarrow:false, font:{size:11, color:"#203548"}});
     }
     return compact;
@@ -366,7 +391,7 @@ async function showCharts() {
                 const analogVisible = visible.has("Исторический аналог");
                 updates["yaxis.side"] = "right";
                 updates["yaxis2.visible"] = analogVisible;
-                updates["margin.r"] = 85;
+                updates["margin.r"] = 125;
             }
             await Plotly.update(turnChart, { visible: turnChart.data.map(trace => visible.has(trace.meta || trace.name)) }, updates);
             await emphasizeScenario();

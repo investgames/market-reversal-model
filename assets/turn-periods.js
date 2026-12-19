@@ -20,7 +20,7 @@
         trace.x.forEach((offset, index) => {
             const date = toISO(trace.customdata[index]?.[0]);
             if (!date) return;
-            if (trace.name === "Текущий период" || trace.legendgroup === "scenarios") dates.set(offset, date);
+            if (trace.name === "Текущий период" || trace.legendgroup === "scenarios" || trace.legendgroup === "bbg") dates.set(offset, date);
             if (trace.name === "Исторический аналог") analog.set(offset, date);
         });
     }
@@ -76,18 +76,18 @@
             const visible = new Set([...document.querySelectorAll('[data-trace][aria-pressed="true"]')].map(button => button.dataset.trace));
             update.annotations = (data.layout.annotations || []).filter(note => {
                 if (!visible.has(note.name) || note.x < left || note.x > right) return false;
-                const endpoint = (note.name === "Сценарий 1" || note.name === "Сценарий 2") && note.text?.includes("<br>");
+                const endpoint = (note.name === "Сценарий 1" || note.name === "Сценарий 2" || note.name?.startsWith("BBG ")) && note.text?.includes("<br>");
                 return !compact || endpoint || right - note.x > (right - left) * .14;
             }).map(note => {
-                const endpoint = (note.name === "Сценарий 1" || note.name === "Сценарий 2") && note.text?.includes("<br>");
+                const endpoint = (note.name === "Сценарий 1" || note.name === "Сценарий 2" || note.name?.startsWith("BBG ")) && note.text?.includes("<br>");
                 return {
                     ...note,
-                    ...(endpoint ? {xref:"paper", x:1, xanchor:"left", xshift:5, yshift:0} : {}),
+                    ...(endpoint ? {xref:"paper", x:1, xanchor:"left", xshift:compact ? 30 : 35, yshift:0} : {}),
                     text: typeof note.text === "string" ? (endpoint ? note.text.split("<br>").slice(0,2).map((part,index) => index ? part.split(" ")[0] : part).join("<br>") : note.text) : note.text,
                     font: { ...note.font, size: compact ? 11 : 14 }, borderpad: 2,
                 };
             });
-            update.annotations.push({name:"axis-title", xref:"paper", yref:"paper", x:1, y:.5, xshift:compact ? 68 : 100,
+            update.annotations.push({name:"axis-title", xref:"paper", yref:"paper", x:1, y:.5, xshift:compact ? 108 : 122,
                 text:data.layout.yaxis?.title?.text || "", textangle:90, showarrow:false, font:{size:compact ? 11 : 13, color:"#203548"}});
         }
         if (values.length) {
@@ -106,11 +106,7 @@
         }
         const labelRange = update["yaxis.range"] || chart.layout.yaxis.range;
         const plotHeight = (chart.layout.height || 500) - (chart.layout.margin?.t || 0) - (chart.layout.margin?.b || 0);
-        for (const note of update.annotations || []) {
-            if ((note.name === "Сценарий 1" || note.name === "Сценарий 2") && note.xref === "paper") {
-                note.yshift = turnLabelOffset(note.y, labelRange, plotHeight);
-            }
-        }
+        arrangeTurnLabels(update.annotations || [], labelRange, plotHeight);
         try {
             await Plotly.relayout(chart, update);
             toolbar.querySelectorAll("[data-turn-period]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.turnPeriod === preset)));
