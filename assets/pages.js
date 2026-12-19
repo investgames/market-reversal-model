@@ -66,11 +66,17 @@ function arrangeTurnLabels(notes, range, height) {
     const labels = notes.filter(note => note.xref === "paper" && (note.name === "Сценарий 1" || note.name === "Сценарий 2" || note.name?.startsWith("BBG ")) && Number.isFinite(note.y));
     const span = range[1] - range[0];
     const minimum = 14, maximum = Math.max(minimum, height - 14);
-    const gap = Math.min(37, labels.length > 1 ? (maximum - minimum) / (labels.length - 1) : 37);
+    const gap = Math.min(60, labels.length > 1 ? (maximum - minimum) / (labels.length - 1) : 60);
     const ordered = labels.map(note => ({note, natural:(note.y - range[0]) / span * height})).sort((a,b) => a.natural - b.natural);
     ordered.forEach((item,index) => { item.position = Math.max(minimum + index * gap, Math.min(maximum - (ordered.length - 1 - index) * gap, item.natural)); if (index) item.position = Math.max(item.position, ordered[index-1].position + gap); });
     for (let i=ordered.length-2; i>=0; i--) ordered[i].position = Math.min(ordered[i].position, ordered[i+1].position-gap);
     ordered.forEach(item => { item.note.yshift = item.position - item.natural; });
+}
+
+function turnLabelsForHeight(notes, range, height, margin) {
+    const labels = notes.map(note => ({...note}));
+    arrangeTurnLabels(labels, range, height - (margin?.t || 0) - (margin?.b || 0));
+    return labels;
 }
 
 function paddedDateRange(range) {
@@ -125,14 +131,14 @@ function chartLayoutForWidth(layout, width) {
         const enabled = new Set([...document.querySelectorAll('[data-trace][aria-pressed="true"]')].map(button => button.dataset.trace));
         const annotations = (layout.annotations || []).map(note => {
             const endpoint = (note.name === "Сценарий 1" || note.name === "Сценарий 2" || note.name?.startsWith("BBG ")) && note.text?.includes("<br>");
-            return endpoint ? { ...note, xref:"paper", x:1, xanchor:"left", xshift:35,
+            return endpoint ? { ...note, xref:"paper", x:1, xanchor:"left", xshift:35, align:"left", font:{ ...note.font, size:13 },
                 yshift:note.name === "BBG медиана" ? -34 : turnLabelOffset(note.y, layout.yaxis.range, (layout.height || 500) - (layout.margin?.t || 0) - (layout.margin?.b || 0)),
                 text:note.text.split("<br>").slice(0,2).map((part,index) => index ? part.split(" ")[0] : part).join("<br>") } : { ...note };
         });
         arrangeTurnLabels(annotations.filter(note => enabled.has(note.name)), layout.yaxis.range, (layout.height || 500) - (layout.margin?.t || 0) - (layout.margin?.b || 0));
-        annotations.push({name:"axis-title", xref:"paper", yref:"paper", x:1, y:.5, xshift:122,
+        annotations.push({name:"axis-title", xref:"paper", yref:"paper", x:1, y:.5, xshift:155,
             text:layout.yaxis?.title?.text || "", textangle:90, showarrow:false, font:{size:13, color:"#203548"}});
-        return { ...layout, margin:{ ...layout.margin, r:140 }, annotations,
+        return { ...layout, margin:{ ...layout.margin, r:175 }, annotations,
             yaxis:{ ...layout.yaxis, title:{text:""}, side:"right", tickmode:"array", tickfont:{...layout.yaxis.tickfont, size:11},
                 tickvals:turnAxisTicks(layout.yaxis.range, (layout.annotations || []).filter(note => enabled.has(note.name))) } };
     }
@@ -152,7 +158,7 @@ function chartLayoutForWidth(layout, width) {
         compact.height = Math.min(330, Math.max(280, Math.round(width * .78)));
         compact.margin.l = 48;
         const analogVisible = document.querySelector('[data-trace="Исторический аналог"]')?.getAttribute("aria-pressed") === "true";
-        compact.margin.r = 125;
+        compact.margin.r = 150;
         compact.hoverlabel = { ...layout.hoverlabel, font: { ...layout.hoverlabel?.font, size: 12 } };
         compact.margin.t = 18;
         compact.margin.b = 78;
@@ -212,13 +218,13 @@ function chartLayoutForWidth(layout, width) {
         const analogVisible = visible.has("Исторический аналог");
         compact.annotations = [current, minimum, ...endpoints].filter((note, index, list) => note && list.indexOf(note) === index).map(note => ({
             ...note, ...(endpoints.includes(note) ? {xref:"paper", x:1, xanchor:"left"} : {xanchor:"center"}),
-            xshift: endpoints.includes(note) ? 30 : 0,
+            xshift: endpoints.includes(note) ? 30 : 0, align:"left",
             yshift: endpoints.includes(note) ? (note.name === "BBG медиана" ? -34 : turnLabelOffset(note.y, layout.yaxis.range, compact.height - compact.margin.t - compact.margin.b)) : 18, borderpad: 2,
             text: endpoints.includes(note) ? note.text.split('<br>').slice(0,2).map((part,index) => index ? part.split(' ')[0] : part).join('<br>') : note.text,
             font: { ...note.font, size: 11 }
         }));
         arrangeTurnLabels(compact.annotations, layout.yaxis.range, compact.height - compact.margin.t - compact.margin.b);
-        compact.annotations.push({name:"axis-title", xref:"paper", yref:"paper", x:1, y:.5, xshift:108,
+        compact.annotations.push({name:"axis-title", xref:"paper", yref:"paper", x:1, y:.5, xshift:135,
             text:layout.yaxis?.title?.text || "", textangle:90, showarrow:false, font:{size:11, color:"#203548"}});
     }
     return compact;
@@ -345,7 +351,10 @@ async function showCharts() {
             if (window.innerWidth <= 920) return;
             const available = Math.floor(window.innerHeight - turnChart.getBoundingClientRect().top - 20);
             const height = Math.min(650, Math.max(450, available));
-            if (turnChart.layout.height !== height) Plotly.relayout(turnChart, { height });
+            if (turnChart.layout.height !== height) {
+                const annotations = turnLabelsForHeight(turnChart.layout.annotations || [], turnChart.layout.yaxis.range, height, turnChart.layout.margin);
+                Plotly.relayout(turnChart, { height, annotations });
+            }
         };
         fitTurnChart();
         window.addEventListener("resize", fitTurnChart);
