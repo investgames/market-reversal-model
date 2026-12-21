@@ -1386,3 +1386,108 @@ main.stMain[data-page] { padding-block-start:calc(clamp(1.25rem,4vw,3rem) + 56px
 .method-design .method-features span { display:inline-flex; min-height:0; padding:.3rem .6rem; width:auto; }
 .method-design .method-selection { margin:.15rem 0 0; padding:.4rem .65rem; }
 @media (max-width:620px) { .stMain:has(.analog-board) .method-design .method-steps > li { padding:.6rem; } .method-design .method-features span { padding:.3rem .5rem; } }
+
+/* Match methodology text to the data cards on phones */
+@media (max-width:620px) {
+  .stMain:has(.analog-board) .method-design > header h3 { font-size:clamp(18px,1.5vw,24px); line-height:1.25; }
+  .stMain:has(.analog-board) .method-design > header p,
+  .stMain:has(.analog-board) .method-design .method-stage > span,
+  .stMain:has(.analog-board) .method-design .method-features span,
+  .stMain:has(.analog-board) .method-design .method-selection { font-size:16px; line-height:1.4; }
+  .stMain:has(.analog-board) .method-design .method-stage > b { font-size:16px; line-height:1.3; }
+}
+
+@media (max-width:620px) {
+  .stMain:has(.analog-board) .indicator-reference tbody th,
+  .stMain:has(.analog-board) .indicator-reference tbody td,
+  .stMain:has(.analog-board) .method-design .method-steps .method-stage > b { font-size:16px; line-height:1.4; }
+}
+
+/* Six compact indicators in two rows on phones */
+@media (max-width:620px) {
+  .stMain:has(.analog-board) .method-design .method-features { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.3rem; }
+  .stMain:has(.analog-board) .method-design .method-features span { display:flex; justify-content:center; text-align:center; min-width:0; padding:.3rem .2rem; font-size:clamp(11px,3vw,13px); line-height:1.2; overflow-wrap:break-word; }
+}
+
+@media (max-width:620px) {
+  .stMain:has(.analog-board) .analog-method.method-design .method-steps .method-features > span { font-size:clamp(11px,3vw,13px); line-height:1.2; }
+}
+
+@media (max-width:620px) {
+  .stMain:has(.analog-board) .method-design .method-features span { justify-content:flex-start; text-align:left; }
+}
+
+.method-design .method-formula-card { display:grid; gap:.3rem; padding:.7rem .85rem; border:1px solid #d5e4ee; border-radius:.6rem; background:#fff; color:#365a73; font-size:16px; line-height:1.35; min-width:0; }
+.method-design .method-formula-card strong { color:#234e78; font-size:clamp(16px,1.15vw,19px); overflow-wrap:anywhere; }
+@media (max-width:620px) { .method-design .method-formula-card { padding:.6rem .65rem; } }
+
+.stMain:has(.analog-board) .method-design .method-features { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.35rem; }
+
+.method-design .method-formula-card { gap:.2rem; padding:.5rem .7rem; font-size:clamp(14px,1vw,16px); line-height:1.3; }
+.method-design .method-formula-card strong { font-size:clamp(14px,1.05vw,17px); }
+
+/* Prefer balanced line endings for readable text on all screen sizes */
+@supports (text-wrap: pretty) {
+  .stMain :is(p, h1, h2, h3, h4, dt, dd, li, .method-stage > span, .method-features span, .indicator-reference td) { text-wrap:pretty; }
+}
+
+/* Compact data and methodology panels on phones */
+@media (max-width:620px) {
+  .stMain:has(.analog-board) :is(.indicator-notes,.method-design) { padding:.55rem; }
+  .stMain:has(.analog-board) .indicator-notes h3 { margin:0 0 .35rem; }
+  .stMain:has(.analog-board) .indicator-reference tbody { gap:.3rem; }
+  .stMain:has(.analog-board) .indicator-reference tbody tr { padding:.4rem; }
+  .stMain:has(.analog-board) .indicator-reference tbody th { margin-bottom:.2rem; }
+  .stMain:has(.analog-board) .indicator-reference tbody td { padding:.06rem 0; line-height:1.28; }
+  .stMain:has(.analog-board) .method-design { gap:.45rem; }
+  .stMain:has(.analog-board) .method-design > header { padding-bottom:.4rem; }
+  .stMain:has(.analog-board) .method-design > header p { margin-top:.2rem; }
+  .stMain:has(.analog-board) .method-design .method-steps { gap:.3rem; }
+  .stMain:has(.analog-board) .method-design .method-steps > li { padding:.45rem; column-gap:.4rem; }
+  .stMain:has(.analog-board) .method-design .method-stage { gap:.2rem; }
+  .stMain:has(.analog-board) .method-design .method-stage > span { line-height:1.3; }
+  .stMain:has(.analog-board) .method-design .method-selection { margin-top:.1rem; padding:.3rem .5rem; line-height:1.3; }
+  .stMain:has(.analog-board) .method-design .method-formula-card { padding:.35rem .5rem; }
+}
+
+/* Two readable columns of indicator cards on phones */
+@media (max-width:640px) {
+  .stMain[data-page="indicators"] .status-signals-list { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4rem; }
+  .stMain[data-page="indicators"] .status-signals-list > div { display:flex; flex-direction:column; align-items:flex-start; gap:.3rem; padding:.55rem; }
+  .stMain[data-page="indicators"] .status-signals-list dt { font-size:18px; line-height:1.2; overflow-wrap:anywhere; }
+  .stMain[data-page="indicators"] .status-signals-list .indicator-reading { order:1; font-size:22px; }
+  .stMain[data-page="indicators"] .status-signals-list .indicator-trend { order:2; justify-self:auto; align-self:flex-start; max-width:100%; font-size:14px; white-space:normal; line-height:1.25; }
+  .stMain[data-page="indicators"] .status-signals-list dd:not(.indicator-reading):not(.indicator-trend) { order:3; font-size:16px; line-height:1.3; overflow-wrap:break-word; }
+}
+
+.indicator-chart-reference { display:flex; flex-wrap:wrap; gap:.3rem 1rem; margin:.45rem 0 .6rem; color:var(--muted); font-size:clamp(16px,1.1vw,18px); line-height:1.35; }
+.indicator-chart-reference span { min-width:0; }
+.indicator-chart-reference b { color:var(--ink); }
+.indicator-chart-reference a { color:var(--link); text-underline-offset:.15em; }
+@media (max-width:640px) { .indicator-chart-reference { display:grid; gap:.2rem; font-size:16px; } }
+
+/* Compact indicator descriptions in columns */
+.indicator-chart-reference { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.35rem .85rem; font-size:16px; }
+@media (max-width:640px) { .indicator-chart-reference { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.3rem .6rem; font-size:16px; } }
+
+.indicator-chart-reference { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.indicator-chart-source { margin:.4rem 0 0; color:var(--muted); font-size:16px; line-height:1.35; }
+.indicator-chart-source a { color:var(--link); text-underline-offset:.15em; }
+
+/* Smaller chart explanations */
+.stMain[data-page="indicators"] .indicator-chart-reference { font-size:14px; line-height:1.3; }
+
+.indicator-chart-reference > span:only-child { grid-column:1 / -1; }
+
+/* Keep chart headings, descriptions and legends close together */
+.stMain[data-page="indicators"] [class*="st-key-comparison-intro-plot-"] { gap:.4rem; }
+.stMain[data-page="indicators"] .indicator-chart-reference { margin:0; }
+
+/* Indicator table links stay within the first column */
+.indicator-comparison-link { display:inline-flex; align-items:center; max-width:100%; min-height:2.5rem; box-sizing:border-box; padding:.2rem .4rem; border:1px solid #a9bfd3; border-radius:.6rem; color:#234e78; background:#edf4fa; font:inherit; line-height:1.15; text-decoration:none; overflow-wrap:anywhere; }
+.indicator-comparison-link:hover { background:#dcebf7; }
+.indicator-comparison-link:focus-visible { outline:2px solid #426eaa; outline-offset:1px; }
+@media (max-width:640px) { .indicator-comparison-link { min-height:2.5rem; padding:.15rem .2rem; } }
+.stMain[data-page="indicators"] [class*="st-key-comparison-intro-plot-"] { gap:.7rem; }
+
+.indicator-comparison-wide .indicator-comparison-link { width:100%; justify-content:flex-start; text-align:left; }
