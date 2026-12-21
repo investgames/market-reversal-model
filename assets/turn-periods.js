@@ -64,6 +64,8 @@
                 if (Number.isFinite(value)) values.push(trace.name === "Исторический аналог" ? value * ratio : value);
             });
         }
+        const enabledTargets = new Set([...document.querySelectorAll('[data-trace][aria-pressed="true"]')].map(button => button.dataset.trace));
+        values.push(...turnTargetValues([...document.querySelectorAll("[data-turn-target]")], enabledTargets, [left, right]));
         const padding = Math.max(1, (right - left) * .04);
         const update = {
             "xaxis.range": [left - padding, right + padding],
@@ -76,6 +78,7 @@
             const visible = new Set([...document.querySelectorAll('[data-trace][aria-pressed="true"]')].map(button => button.dataset.trace));
             update.annotations = (data.layout.annotations || []).filter(note => {
                 if (!visible.has(note.name) || note.x < left || note.x > right) return false;
+                if (document.querySelector(".turn-target-cards") && isTurnEndpointAnnotation(note)) return false;
                 const endpoint = (note.name === "Сценарий 1" || note.name === "Сценарий 2" || note.name?.startsWith("BBG ")) && note.text?.includes("<br>");
                 return !compact || endpoint || right - note.x > (right - left) * .14;
             }).map(note => {
@@ -83,11 +86,11 @@
                 return {
                     ...note, align:"left",
                     ...(endpoint ? {xref:"paper", x:1, xanchor:"left", xshift:compact ? 30 : 35, yshift:0} : {}),
-                    text: typeof note.text === "string" ? (endpoint ? note.text.split("<br>").slice(0,2).map((part,index) => index ? part.split(" ")[0] : part).join("<br>") : note.text) : note.text,
+                    text: typeof note.text === "string" ? (endpoint ? turnAnnotationText(note) : note.text) : note.text,
                     font: { ...note.font, size: compact ? 11 : 13 }, borderpad: 2,
                 };
             });
-            update.annotations.push({name:"axis-title", xref:"paper", yref:"paper", x:1, y:.5, xshift:compact ? 135 : 155,
+            update.annotations.push({name:"axis-title", xref:"paper", yref:"paper", x:1, y:.5, xshift:document.querySelector(".turn-target-cards") ? (compact ? 48 : 50) : (compact ? 135 : 155),
                 text:data.layout.yaxis?.title?.text || "", textangle:90, showarrow:false, font:{size:compact ? 11 : 13, color:"#203548"}});
         }
         if (values.length) {
@@ -109,6 +112,7 @@
         arrangeTurnLabels(update.annotations || [], labelRange, plotHeight);
         try {
             await Plotly.relayout(chart, update);
+            updateTurnTargetCards(new Set([...document.querySelectorAll('[data-trace][aria-pressed="true"]')].map(button => button.dataset.trace)), [left, right]);
             toolbar.querySelectorAll("[data-turn-period]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.turnPeriod === preset)));
             if (start && end) { start.value = selected[0][1]; end.value = selected[selected.length - 1][1]; }
             activeRange = { from, to, preset };

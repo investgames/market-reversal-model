@@ -37,6 +37,64 @@ const verticalAxis = /^yaxis\d*$/;
 const sourceLayouts = new WeakMap();
 const chartSeries = new WeakMap();
 
+function turnAnnotationText(note) {
+    if (typeof note.text !== "string") return note.text;
+    const parts = note.text.split("<br>").slice(0, 2);
+    if (parts.length > 1 && !note.name?.startsWith("BBG ")) parts[1] = parts[1].split(" ")[0];
+    return parts.join("<br>");
+}
+
+function initialTurnHidden(mobile) {
+    return new Set(mobile ? ["Исторический аналог"] : []);
+}
+
+function isTurnEndpointAnnotation(note) {
+    return (note.name === "Сценарий 1" || note.name === "Сценарий 2" || note.name?.startsWith("BBG ")) && note.text?.includes("<br>");
+}
+function turnTargetVisible(name, offset, visible, range) {
+    return visible.has(name) && Number.isFinite(offset) && (!range || (offset >= range[0] && offset <= range[1]));
+}
+function turnTargetValues(cards, visible, range) {
+    return cards.filter(card => turnTargetVisible(card.dataset.turnTarget, Number(card.dataset.turnOffset), visible, range))
+        .map(card => Number(card.dataset.turnValue)).filter(Number.isFinite);
+}
+
+function turnTargetPositions(items, height, desiredGap = 4) {
+    const ordered = items.map(item => ({...item})).sort((a,b) => a.center-b.center);
+    if (!ordered.length || !(height > 0)) return [];
+    const total = ordered.reduce((sum,item) => sum + item.height, 0);
+    const gap = ordered.length > 1 ? Math.min(desiredGap, Math.max(0, (height-total)/(ordered.length-1))) : 0;
+    ordered.forEach((item,index) => {
+        item.top = Math.max(0, item.center-item.height/2);
+        if (index) item.top = Math.max(item.top, ordered[index-1].top + ordered[index-1].height + gap);
+    });
+    const last = ordered.at(-1);
+    last.top = Math.min(last.top, Math.max(0, height-last.height));
+    for (let i=ordered.length-2; i>=0; i--) ordered[i].top = Math.min(ordered[i].top, ordered[i+1].top-ordered[i].height-gap);
+    return ordered;
+}
+function placeTurnTargetCards(chart) {
+    const panel = document.querySelector(".turn-target-cards");
+    const full = chart?._fullLayout, axis = full?.yaxis;
+    if (!panel || panel.hidden || !axis || typeof axis.l2p !== "function") return;
+    const height = chart.clientHeight;
+    if (!(height > 0)) return;
+    panel.style.height = `${height}px`;
+    const items = [...panel.querySelectorAll("[data-turn-target]")].filter(card => !card.hidden).map(card => ({
+        card, center:full._size.t + axis.l2p(Number(card.dataset.turnValue)), height:card.offsetHeight
+    })).filter(item => Number.isFinite(item.center) && item.height > 0);
+    for (const item of turnTargetPositions(items, height)) item.card.style.top = `${Math.max(0,item.top)}px`;
+}
+
+function updateTurnTargetCards(visible, range) {
+    const cards = [...document.querySelectorAll("[data-turn-target]")];
+    for (const card of cards) card.hidden = !turnTargetVisible(card.dataset.turnTarget, Number(card.dataset.turnOffset), visible, range);
+    const panel = document.querySelector(".turn-target-cards");
+    if (panel) panel.hidden = !cards.some(card => !card.hidden);
+    const chart = document.getElementById("forward_path");
+    if (chart && typeof requestAnimationFrame === "function") requestAnimationFrame(() => placeTurnTargetCards(chart));
+}
+
 function turnAxisTicks(range, annotations) {
     const [low, high] = range;
     const span = high - low;
@@ -125,6 +183,23 @@ function periodAxisRanges(series, layout, range) {
     return result;
 }
 
+function spacedTurnDates(axis, width, margin) {
+    if (axis?.tickmode !== "array" || !axis.tickvals || !axis.ticktext || !axis.range) return axis;
+    const [start, end] = axis.range;
+    const pixels = Math.max(1, width - (margin?.l || 0) - (margin?.r || 0));
+    const span = end - start;
+    if (!(span > 0)) return axis;
+    const gap = span * 76 / pixels;
+    const last = axis.tickvals.length - 1;
+    const selected = [];
+    axis.tickvals.forEach((value, index) => {
+        if (index !== last && last > index && axis.tickvals[last] - value < gap) return;
+        if (selected.length && value - axis.tickvals[selected[selected.length - 1]] < gap) return;
+        selected.push(index);
+    });
+    return { ...axis, tickvals:selected.map(i => axis.tickvals[i]), ticktext:selected.map(i => axis.ticktext[i]) };
+}
+
 function chartLayoutForWidth(layout, width) {
     if (width > compactChartWidth) {
         if (!document.querySelector('[data-page="turn"]') || layout.yaxis2?.overlaying !== "y") return layout;
@@ -133,13 +208,14 @@ function chartLayoutForWidth(layout, width) {
             const endpoint = (note.name === "Сценарий 1" || note.name === "Сценарий 2" || note.name?.startsWith("BBG ")) && note.text?.includes("<br>");
             return endpoint ? { ...note, xref:"paper", x:1, xanchor:"left", xshift:35, align:"left", font:{ ...note.font, size:13 },
                 yshift:note.name === "BBG медиана" ? -34 : turnLabelOffset(note.y, layout.yaxis.range, (layout.height || 500) - (layout.margin?.t || 0) - (layout.margin?.b || 0)),
-                text:note.text.split("<br>").slice(0,2).map((part,index) => index ? part.split(" ")[0] : part).join("<br>") } : { ...note };
+                text:turnAnnotationText(note) } : { ...note };
         });
         arrangeTurnLabels(annotations.filter(note => enabled.has(note.name)), layout.yaxis.range, (layout.height || 500) - (layout.margin?.t || 0) - (layout.margin?.b || 0));
-        annotations.push({name:"axis-title", xref:"paper", yref:"paper", x:1, y:.5, xshift:155,
+        annotations.push({name:"axis-title", xref:"paper", yref:"paper", x:1, y:.5, xshift:document.querySelector(".turn-target-cards") ? 50 : 155,
             text:layout.yaxis?.title?.text || "", textangle:90, showarrow:false, font:{size:13, color:"#203548"}});
-        return { ...layout, margin:{ ...layout.margin, r:175 }, annotations,
-            yaxis:{ ...layout.yaxis, title:{text:""}, side:"right", tickmode:"array", tickfont:{...layout.yaxis.tickfont, size:11},
+        return { ...layout, xaxis:spacedTurnDates(layout.xaxis, width, layout.margin), margin:{ ...layout.margin, r:document.querySelector(".turn-target-cards") ? 70 : 175 }, annotations,
+            yaxis2:{ ...layout.yaxis2, tickfont:{ ...layout.yaxis2.tickfont, size:13 } },
+            yaxis:{ ...layout.yaxis, title:{text:""}, side:"right", tickmode:"array", tickfont:{...layout.yaxis.tickfont, size:13},
                 tickvals:turnAxisTicks(layout.yaxis.range, (layout.annotations || []).filter(note => enabled.has(note.name))) } };
     }
 
@@ -158,7 +234,7 @@ function chartLayoutForWidth(layout, width) {
         compact.height = Math.min(330, Math.max(280, Math.round(width * .78)));
         compact.margin.l = 48;
         const analogVisible = document.querySelector('[data-trace="Исторический аналог"]')?.getAttribute("aria-pressed") === "true";
-        compact.margin.r = 150;
+        compact.margin.r = document.querySelector(".turn-target-cards") ? 62 : 150;
         compact.hoverlabel = { ...layout.hoverlabel, font: { ...layout.hoverlabel?.font, size: 12 } };
         compact.margin.t = 18;
         compact.margin.b = 78;
@@ -185,9 +261,10 @@ function chartLayoutForWidth(layout, width) {
             }
         }
     }
+    if (mobileReversal) compact.xaxis = spacedTurnDates(compact.xaxis, width, compact.margin);
     if (mobileReversal && compact.yaxis) {
         compact.yaxis.title = { text:"" };
-        compact.yaxis.tickfont = { ...compact.yaxis.tickfont, size:10 };
+        compact.yaxis.tickfont = { ...compact.yaxis.tickfont, size:13 };
         const enabled = new Set([...document.querySelectorAll('[data-trace][aria-pressed="true"]')].map(button => button.dataset.trace));
         compact.yaxis.tickmode = "array";
         compact.yaxis.tickvals = turnAxisTicks(layout.yaxis.range, (layout.annotations || []).filter(note => enabled.has(note.name)));
@@ -220,11 +297,11 @@ function chartLayoutForWidth(layout, width) {
             ...note, ...(endpoints.includes(note) ? {xref:"paper", x:1, xanchor:"left"} : {xanchor:"center"}),
             xshift: endpoints.includes(note) ? 30 : 0, align:"left",
             yshift: endpoints.includes(note) ? (note.name === "BBG медиана" ? -34 : turnLabelOffset(note.y, layout.yaxis.range, compact.height - compact.margin.t - compact.margin.b)) : 18, borderpad: 2,
-            text: endpoints.includes(note) ? note.text.split('<br>').slice(0,2).map((part,index) => index ? part.split(' ')[0] : part).join('<br>') : note.text,
+            text: endpoints.includes(note) ? turnAnnotationText(note) : note.text,
             font: { ...note.font, size: 11 }
         }));
         arrangeTurnLabels(compact.annotations, layout.yaxis.range, compact.height - compact.margin.t - compact.margin.b);
-        compact.annotations.push({name:"axis-title", xref:"paper", yref:"paper", x:1, y:.5, xshift:135,
+        compact.annotations.push({name:"axis-title", xref:"paper", yref:"paper", x:1, y:.5, xshift:document.querySelector(".turn-target-cards") ? 48 : 135,
             text:layout.yaxis?.title?.text || "", textangle:90, showarrow:false, font:{size:11, color:"#203548"}});
     }
     return compact;
@@ -234,7 +311,8 @@ function visibleAnnotations(chart, layout) {
     if (chart.id !== "forward_path") return layout.annotations;
     const visible = new Set([...document.querySelectorAll('[data-trace][aria-pressed="true"]')]
         .map(button => button.dataset.trace));
-    return layout.annotations?.filter(note => note.name === "axis-title" || visible.has(note.name));
+    const cards = !!document.querySelector(".turn-target-cards");
+    return layout.annotations?.filter(note => (note.name === "axis-title" || visible.has(note.name)) && !(cards && isTurnEndpointAnnotation(note)));
 }
 
 function watchChartWidth(chart, original, initialWidth) {
@@ -326,7 +404,7 @@ async function showCharts() {
         sourceLayouts.set(chart, layout);
         const width = chart.clientWidth;
         if (chart.id === "forward_path" && width <= compactChartWidth) {
-            const hidden = new Set(["Исторический аналог", "Сценарий 2"]);
+            const hidden = initialTurnHidden(true);
             for (const button of document.querySelectorAll("[data-trace]")) {
                 button.setAttribute("aria-pressed", String(!hidden.has(button.dataset.trace)));
             }
@@ -337,6 +415,7 @@ async function showCharts() {
             rendered.yaxis.side = "right";
             rendered.yaxis2.visible = false;
         }
+        if (chart.id === "forward_path") rendered.annotations = visibleAnnotations(chart, rendered) || [];
         await Plotly.newPlot(chart, data, rendered, { responsive: true, displayModeBar: false });
         watchChartWidth(chart, layout, width);
         return chart;
@@ -347,6 +426,8 @@ async function showCharts() {
     }
     const turnChart = charts.find(chart => chart.id === "forward_path");
     if (turnChart) {
+        turnChart.on("plotly_afterplot", () => placeTurnTargetCards(turnChart));
+        placeTurnTargetCards(turnChart);
         const fitTurnChart = () => {
             if (window.innerWidth <= 920) return;
             const available = Math.floor(window.innerHeight - turnChart.getBoundingClientRect().top - 20);
@@ -359,9 +440,10 @@ async function showCharts() {
         fitTurnChart();
         window.addEventListener("resize", fitTurnChart);
         const buttons = [...document.querySelectorAll("[data-trace]")];
+        updateTurnTargetCards(new Set(buttons.filter(button => button.getAttribute("aria-pressed") === "true").map(button => button.dataset.trace)), turnChart.layout.xaxis.range);
         const scenarioCards = [...document.querySelectorAll("[data-scenario]")];
         const mobileChart = () => turnChart.clientWidth <= compactChartWidth;
-        let selectedScenario = mobileChart() ? "Сценарий 1" : null;
+        let selectedScenario = null;
         if (selectedScenario) {
             for (const card of scenarioCards) {
                 const selected = card.dataset.scenario === selectedScenario;
@@ -395,12 +477,13 @@ async function showCharts() {
             const visible = new Set(buttons.filter(item => item.getAttribute("aria-pressed") === "true")
                 .map(item => item.dataset.trace));
             const layout = chartLayoutForWidth(sourceLayouts.get(turnChart), turnChart.clientWidth);
+            updateTurnTargetCards(visible, turnChart.layout.xaxis.range);
             const updates = { annotations: visibleAnnotations(turnChart, layout) || [] };
             if (mobileChart()) {
                 const analogVisible = visible.has("Исторический аналог");
                 updates["yaxis.side"] = "right";
                 updates["yaxis2.visible"] = analogVisible;
-                updates["margin.r"] = 125;
+                updates["margin.r"] = document.querySelector(".turn-target-cards") ? 62 : 125;
             }
             await Plotly.update(turnChart, { visible: turnChart.data.map(trace => visible.has(trace.meta || trace.name)) }, updates);
             await emphasizeScenario();
