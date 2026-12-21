@@ -1,0 +1,90 @@
+name: Update market dashboard
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * 1-5' # 09:00 Moscow time, Monday to Friday
+
+permissions:
+  contents: read
+
+concurrency:
+  group: market-dashboard-refresh
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout private source
+        uses: actions/checkout@v4
+        with:
+          repository: investgames/market-reversal-model-source-code
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          persist-credentials: false
+          path: source
+
+      - name: Checkout private data archive
+        uses: actions/checkout@v4
+        with:
+          repository: investgames/market-reversal-model-source-code
+          ref: market-data
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          persist-credentials: false
+          path: data-archive
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: source/requirements.txt
+
+      - name: Install dependencies
+        working-directory: source
+        run: python -m pip install -r requirements.txt
+
+      - name: Restore, update and verify data
+        working-directory: source
+        env:
+          CFTC_APP_TOKEN: ${{ secrets.CFTC_APP_TOKEN }}
+        run: python -m src.automation refresh --archive ../data-archive --data-dir "$RUNNER_TEMP/market-data"
+
+      - name: Verify dashboard can be built
+        working-directory: source
+        run: python build_pages.py --data-dir "$RUNNER_TEMP/market-data" --output "$RUNNER_TEMP/market-preview"
+
+      - name: Commit and push private changes
+        working-directory: data-archive
+        env:
+          PRIVATE_REPO_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git remote set-url origin https://github.com/investgames/market-reversal-model-source-code.git
+          git add --all -- .
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update market observations'
+            auth="$(printf 'x-access-token:%s' "$PRIVATE_REPO_TOKEN" | base64 -w0)"
+            echo "::add-mask::$auth"
+            export GIT_CONFIG_COUNT=1
+            export GIT_CONFIG_KEY_0=http.https://github.com/investgames/market-reversal-model-source-code.git.extraheader
+            export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
+            git push origin HEAD:refs/heads/market-data
+          fi
+
+      - name: Publish verified dashboard
+        working-directory: source
+        env:
+          PAGES_DEPLOY_TOKEN: ${{ secrets.PAGES_DEPLOY_TOKEN }}
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          auth="$(printf 'x-access-token:%s' "$PAGES_DEPLOY_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0=http.https://github.com/investgames/market-reversal-model.git.extraheader
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
+          python deploy_pages.py --data-dir "$RUNNER_TEMP/market-data"
