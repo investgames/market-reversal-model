@@ -1491,3 +1491,42 @@ main.stMain[data-page] { padding-block-start:calc(clamp(1.25rem,4vw,3rem) + 56px
 .stMain[data-page="indicators"] [class*="st-key-comparison-intro-plot-"] { gap:.7rem; }
 
 .indicator-comparison-wide .indicator-comparison-link { width:100%; justify-content:flex-start; text-align:left; }
+
+/* Keep numerical values and their units together in comparison tables */
+.stMain .episode-grid tbody td { white-space:nowrap; overflow-wrap:normal; word-break:normal; }
+@media (min-width:641px) and (max-width:1100px) {
+  .stMain .episode-grid tbody td { font-size:clamp(13px,1.8vw,16px); padding-inline:0; letter-spacing:-.02em; }
+}
+@media (max-width:640px) {
+  .indicator-comparison .indicator-comparison-wide { display:none; }
+  .indicator-comparison .indicator-comparison-mobile { display:block; }
+  .indicator-comparison-mobile tbody td { white-space:nowrap; font-size:clamp(10px,2.65vw,14px); padding-inline:0; letter-spacing:-.02em; }
+  .indicator-comparison-mobile thead th { white-space:normal; font-size:clamp(10px,2.65vw,14px); }
+  .indicator-comparison-mobile .indicator-comparison-link { white-space:normal; overflow-wrap:normal; min-height:2.5rem; }
+}
+
+/* Keep years in columns and indicators in rows on narrow screens */
+@media (max-width:640px) {
+  .indicator-comparison .indicator-comparison-wide { display:block; overflow-x:auto; }
+  .indicator-comparison .indicator-comparison-mobile { display:none; }
+  .indicator-comparison .indicator-comparison-wide table { min-width:720px; }
+  .indicator-comparison .indicator-comparison-wide tbody td { font-size:14px; }
+  .indicator-comparison .indicator-unit { display:inline; }
+  .indicator-comparison-wide:has(.period-current)::after { display:none; }
+  .indicator-comparison-wide .period-current { border-left:2px solid #bf0000; border-right:2px solid #bf0000; }
+  .indicator-comparison-wide thead .period-current { border-top:2px solid #bf0000; }
+  .indicator-comparison-wide tbody tr:last-child .period-current { border-bottom:2px solid #bf0000; }
+}
+
+.indicator-row-unit { display:none; }
+@media (max-width:640px) {
+  .indicator-comparison .indicator-comparison-wide { overflow:hidden; }
+  .indicator-comparison .indicator-comparison-wide table { min-width:0; }
+  .indicator-comparison .indicator-comparison-wide tbody td { font-size:clamp(9px,2.4vw,11px); }
+  .indicator-comparison .indicator-unit { display:none; }
+  .indicator-comparison .indicator-row-unit { display:inline; white-space:nowrap; }
+  .indicator-comparison .indicator-comparison-link { display:block; min-height:2.5rem; }
+}
+
+/* Let one-line indicator buttons remain compact */
+.indicator-comparison .indicator-comparison-wide .indicator-comparison-link { min-height:0; }
