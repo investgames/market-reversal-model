@@ -1928,3 +1928,14 @@ main.stMain[data-page] { padding-block-start:calc(clamp(1.25rem,4vw,3rem) + 56px
 
 /* Remove the visible seam in the current-situation panel. */
 .stMain[data-page="index"] .market-overview-metrics .overview-pair { column-gap:0; }
+
+/* Soft, compact cards for indicator descriptions and interpretation. */
+.stMain[data-page="indicators"] .indicator-chart-reference { gap:.5rem; align-items:stretch; }
+.stMain[data-page="indicators"] .indicator-chart-reference > span {
+  display:block; min-width:0; padding:.55rem .7rem;
+  background:#edf6fb; border:1px solid #d5e7f2; border-radius:.6rem;
+}
+@media (max-width:640px) {
+  .stMain[data-page="indicators"] .indicator-chart-reference { gap:.35rem; }
+  .stMain[data-page="indicators"] .indicator-chart-reference > span { padding:.45rem .5rem; }
+}
