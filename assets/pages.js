@@ -299,7 +299,7 @@ function chartLayoutForWidth(layout, width) {
             xshift: endpoints.includes(note) ? 30 : 0, align:"left",
             yshift: endpoints.includes(note) ? (note.name === "BBG медиана" ? -34 : turnLabelOffset(note.y, layout.yaxis.range, compact.height - compact.margin.t - compact.margin.b)) : (displaced.includes(note) ? 0 : 18), borderpad: 2,
             text: endpoints.includes(note) ? turnAnnotationText(note) : note.text,
-            font: { ...note.font, size: displaced.includes(note) ? 16 : 11 }
+            font: { ...note.font, size: ["◐", "◑"].includes(note.text) ? 22 : (displaced.includes(note) ? 16 : 11) }
         }));
         arrangeTurnLabels(compact.annotations, layout.yaxis.range, compact.height - compact.margin.t - compact.margin.b);
         compact.annotations.push({name:"axis-title", xref:"paper", yref:"paper", x:1, y:.5, xshift:document.querySelector(".turn-target-cards") ? 48 : 135,

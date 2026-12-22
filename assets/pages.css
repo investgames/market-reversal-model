@@ -1852,3 +1852,26 @@ main.stMain[data-page] { padding-block-start:calc(clamp(1.25rem,4vw,3rem) + 56px
 .drawdown-growth { display:flex; flex-direction:column; gap:.08rem; min-width:0; color:#52742c; }
 .drawdown-growth > span { font-size:clamp(13px,1vw,16px); line-height:1.2; }
 .drawdown-hero .drawdown-growth strong { color:#52742c; font-size:clamp(26px,3vw,40px); line-height:1.1; white-space:nowrap; }
+/* Distribute the period buttons evenly on tablets. */
+@media (min-width:641px) and (max-width:1250px) {
+  .st-key-turn_chart > .turn-date-toolbar {
+    display:grid; grid-template-columns:repeat(10,minmax(0,1fr)) minmax(0,1.8fr);
+    gap:4px; width:100%; align-items:stretch; justify-content:start;
+  }
+  .st-key-turn_chart .turn-date-presets { display:contents; }
+  .st-key-turn_chart .turn-date-presets button,
+  .st-key-turn_chart .turn-date-custom summary {
+    display:flex; align-items:center; justify-content:center; box-sizing:border-box;
+    width:100%; min-width:0; min-height:44px; padding:.2rem .1rem;
+    font-size:clamp(11px,1.2vw,15px); line-height:1.15; white-space:nowrap;
+  }
+  .st-key-turn_chart .turn-date-custom { min-width:0; }
+}
+/* Give the status action text and arrow separate space on narrow cards. */
+.stMain[data-page="index"] .market-overview-metrics > .overview-metric > .metric-action > .dashboard-action {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.5rem;
+}
+.stMain[data-page="index"] .market-overview-metrics > .overview-metric > .metric-action .action-label {
+  min-width:0; white-space:normal; overflow-wrap:normal;
+}
+.stMain[data-page="index"] .market-overview-metrics > .overview-metric > .metric-action .action-arrow { justify-self:end; }
