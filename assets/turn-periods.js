@@ -80,16 +80,17 @@
                 if (!visible.has(note.name) || note.x < left || note.x > right) return false;
                 if (document.querySelector(".turn-target-cards") && isTurnEndpointAnnotation(note)) return false;
                 const endpoint = (note.name === "Сценарий 1" || note.name === "Сценарий 2" || note.name?.startsWith("BBG ")) && note.text?.includes("<br>");
-                return !compact || endpoint || right - note.x > (right - left) * .14;
+                return !compact || endpoint || ["◐", "◑"].includes(note.text) || right - note.x > (right - left) * .14;
             }).map(note => {
                 const endpoint = (note.name === "Сценарий 1" || note.name === "Сценарий 2" || note.name?.startsWith("BBG ")) && note.text?.includes("<br>");
                 return {
                     ...note, align:"left",
                     ...(endpoint ? {xref:"paper", x:1, xanchor:"left", xshift:compact ? 30 : 35, yshift:0} : {}),
                     text: typeof note.text === "string" ? (endpoint ? turnAnnotationText(note) : note.text) : note.text,
-                    font: { ...note.font, size: compact ? 11 : 13 }, borderpad: 2,
+                    font: { ...note.font, size: ["◐", "◑"].includes(note.text) ? 18 : (compact ? 11 : 13) }, borderpad: 2,
                 };
             });
+            update.annotations = completeEndpointHalves(update.annotations);
             update.annotations.push({name:"axis-title", xref:"paper", yref:"paper", x:1, y:.5, xshift:document.querySelector(".turn-target-cards") ? (compact ? 48 : 50) : (compact ? 135 : 155),
                 text:data.layout.yaxis?.title?.text || "", textangle:90, showarrow:false, font:{size:compact ? 11 : 13, color:"#203548"}});
         }

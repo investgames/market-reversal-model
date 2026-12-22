@@ -290,15 +290,16 @@ function chartLayoutForWidth(layout, width) {
         const visible = new Set([...document.querySelectorAll('[data-trace][aria-pressed="true"]')].map(button => button.dataset.trace));
         const scenarios = compact.annotations.filter(note => (note.name === "Сценарий 1" || note.name === "Сценарий 2") && visible.has(note.name));
         const bbg = compact.annotations.filter(note => note.name?.startsWith("BBG ") && visible.has(note.name));
-        const minimum = scenarios.reduce((best, note) => !best || note.y < best.y ? note : best, null);
+        const displaced = [...scenarios, ...bbg].filter(note => ["●", "◐", "◑"].includes(note.text));
+        const minimum = scenarios.filter(note => !["●", "◐", "◑"].includes(note.text)).reduce((best, note) => !best || note.y < best.y ? note : best, null);
         const endpoints = [...scenarios, ...bbg].filter(note => note.xanchor === "right" && note.text?.includes('<br>'));
         const analogVisible = visible.has("Исторический аналог");
-        compact.annotations = [current, minimum, ...endpoints].filter((note, index, list) => note && list.indexOf(note) === index).map(note => ({
+        compact.annotations = [current, minimum, ...displaced, ...endpoints].filter((note, index, list) => note && list.indexOf(note) === index).map(note => ({
             ...note, ...(endpoints.includes(note) ? {xref:"paper", x:1, xanchor:"left"} : {xanchor:"center"}),
             xshift: endpoints.includes(note) ? 30 : 0, align:"left",
-            yshift: endpoints.includes(note) ? (note.name === "BBG медиана" ? -34 : turnLabelOffset(note.y, layout.yaxis.range, compact.height - compact.margin.t - compact.margin.b)) : 18, borderpad: 2,
+            yshift: endpoints.includes(note) ? (note.name === "BBG медиана" ? -34 : turnLabelOffset(note.y, layout.yaxis.range, compact.height - compact.margin.t - compact.margin.b)) : (displaced.includes(note) ? 0 : 18), borderpad: 2,
             text: endpoints.includes(note) ? turnAnnotationText(note) : note.text,
-            font: { ...note.font, size: 11 }
+            font: { ...note.font, size: displaced.includes(note) ? 16 : 11 }
         }));
         arrangeTurnLabels(compact.annotations, layout.yaxis.range, compact.height - compact.margin.t - compact.margin.b);
         compact.annotations.push({name:"axis-title", xref:"paper", yref:"paper", x:1, y:.5, xshift:document.querySelector(".turn-target-cards") ? 48 : 135,
@@ -312,7 +313,16 @@ function visibleAnnotations(chart, layout) {
     const visible = new Set([...document.querySelectorAll('[data-trace][aria-pressed="true"]')]
         .map(button => button.dataset.trace));
     const cards = !!document.querySelector(".turn-target-cards");
-    return layout.annotations?.filter(note => (note.name === "axis-title" || visible.has(note.name)) && !(cards && isTurnEndpointAnnotation(note)));
+    const notes = layout.annotations?.filter(note => (note.name === "axis-title" || visible.has(note.name)) && !(cards && isTurnEndpointAnnotation(note)));
+    return completeEndpointHalves(notes || []);
+}
+
+function completeEndpointHalves(notes) {
+    return notes.map(note => {
+        if (!["◐", "◑"].includes(note.text)) return note;
+        const partner = notes.some(other => other !== note && ["◐", "◑"].includes(other.text) && other.x === note.x && other.y === note.y);
+        return partner ? note : { ...note, text: "●" };
+    });
 }
 
 function watchChartWidth(chart, original, initialWidth) {

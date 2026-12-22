@@ -1530,3 +1530,59 @@ main.stMain[data-page] { padding-block-start:calc(clamp(1.25rem,4vw,3rem) + 56px
 
 /* Let one-line indicator buttons remain compact */
 .indicator-comparison .indicator-comparison-wide .indicator-comparison-link { min-height:0; }
+
+.overview-growth, .overview-scenario { display:block; margin-top:.4rem; font-size:clamp(14px,1.05vw,17px); line-height:1.35; font-weight:500; color:var(--muted); }
+.overview-growth { color:#52742c; }
+.overview-scenario b { font-weight:700; color:var(--ink); }
+@media (max-width:640px) { .overview-growth, .overview-scenario { font-size:14px; } }
+
+/* Equal emphasis for both scenarios in each outlook panel */
+.stMain[data-page="index"] .overview-scenario-row { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.2rem .5rem; padding:.25rem 0; }
+.stMain[data-page="index"] .overview-scenario-label { font-size:clamp(14px,1.05vw,17px); line-height:1.25; color:var(--muted); font-weight:600; }
+.stMain[data-page="index"] .overview-scenario-value { font-size:clamp(19px,1.7vw,27px); line-height:1.2; font-weight:750; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.stMain[data-page="index"] .overview-scenario-value.negative { color:var(--crisis); }
+.stMain[data-page="index"] .overview-outlook dd { font-size:inherit; }
+
+/* Match growth from the low to the main percentage */
+.stMain[data-page="index"] .overview-growth { display:contents; font-size:inherit; font-weight:inherit; }
+.stMain[data-page="index"] .overview-growth-label { display:block; margin-top:.4rem; color:#52742c; font-size:clamp(14px,1.05vw,17px); font-weight:600; line-height:1.25; }
+.stMain[data-page="index"] .overview-growth-value { display:block; color:#52742c; font-size:inherit; font-weight:inherit; line-height:1.12; white-space:nowrap; }
+
+
+/* Last available close alongside the scenario estimates */
+.turn-current-quote { display:flex; flex-wrap:wrap; align-items:baseline; gap:.3rem .8rem; padding:.7rem 1rem; border:1px solid #b5d3e5; border-radius:.75rem; background:linear-gradient(100deg,var(--blue-mid),var(--blue-soft)); color:var(--ink); }
+.turn-current-quote > span { font-size:clamp(16px,1.15vw,19px); font-weight:650; }
+.turn-current-quote strong { font-size:clamp(22px,2vw,30px); line-height:1.15; white-space:nowrap; color:#234e78; }
+.turn-current-quote time { margin-left:auto; font-size:16px; color:var(--muted); white-space:nowrap; }
+@media (max-width:640px) { .turn-current-quote { padding:.6rem .7rem; gap:.25rem .55rem; } .turn-current-quote time { margin-left:0; } }
+
+/* Keep the three Bloomberg series together on their own row */
+@media (min-width:641px) {
+  .st-key-turn_chart [data-testid="stButtonGroup"] :is([role="group"],[role="toolbar"]) { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:.4rem; width:100%; overflow:visible; }
+  .st-key-turn_chart [data-testid="stButtonGroup"] button { grid-column:span 3; min-width:0; justify-content:center; }
+  .st-key-turn_chart [data-testid="stButtonGroup"] button[data-trace^="BBG "] { grid-column:span 4; }
+}
+
+@media (min-width:641px) {
+  .st-key-turn_chart.static-stack { display:flex; flex-direction:column; align-items:stretch; }
+  .st-key-turn_chart > [data-testid="stButtonGroup"], .st-key-turn_chart > .turn-date-toolbar { width:100%; min-width:0; }
+}
+
+/* Clear hierarchy for the latest SPY close */
+.turn-current-quote { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"title price" "date price"; gap:.15rem .8rem; align-items:center; padding:.7rem 1rem; }
+.turn-current-quote > span { grid-area:title; min-width:0; font-size:clamp(16px,1.15vw,18px); line-height:1.25; color:var(--muted); }
+.turn-current-quote > strong { grid-area:price; justify-self:end; font-size:clamp(22px,2vw,30px); }
+.turn-current-quote > time { grid-area:date; margin:0; font-size:16px; line-height:1.25; }
+@media (max-width:640px) { .turn-current-quote { padding:.65rem .75rem; column-gap:.5rem; } .turn-current-quote > strong { font-size:clamp(20px,5.6vw,26px); } }
+@media (max-width:340px) { .turn-current-quote { grid-template-columns:minmax(0,1fr); grid-template-areas:"title" "price" "date"; } .turn-current-quote > strong { justify-self:start; } }
+
+/* Match the scenario figures to the main overview values at every width. */
+.stMain[data-page="index"] .overview-scenario-row { display:flex; flex-direction:column; align-items:flex-start; gap:.08rem; padding:.2rem 0; }
+.stMain[data-page="index"] .overview-outlook dd { font-size:clamp(34px,3vw,46px); }
+.stMain[data-page="index"] .overview-scenario-value { font-size:inherit; line-height:1.12; }
+@media (min-width:768px) and (max-width:1100px) {
+  .stMain[data-page="index"] .overview-outlook dd { font-size:clamp(28px,3.8vw,38px); }
+}
+@media (max-width:640px) {
+  .stMain[data-page="index"] .overview-outlook dd { font-size:clamp(24px,7vw,34px); }
+}
