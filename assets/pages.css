@@ -1913,3 +1913,7 @@ main.stMain[data-page] { padding-block-start:calc(clamp(1.25rem,4vw,3rem) + 56px
 /* Keep scenario values level when a heading wraps. */
 .stMain[data-page="index"] .overview-scenario-card dl { display:flex; flex-direction:column; }
 .stMain[data-page="index"] .overview-scenario-card dd { margin-top:auto; }
+
+/* Keep the current drawdown and growth clearly separated on both pages. */
+.stMain[data-page="status"] .status-current-values,
+.drawdown-current-values { column-gap:clamp(1rem,2vw,1.4rem); }
