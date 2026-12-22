@@ -1875,3 +1875,31 @@ main.stMain[data-page] { padding-block-start:calc(clamp(1.25rem,4vw,3rem) + 56px
   min-width:0; white-space:normal; overflow-wrap:normal;
 }
 .stMain[data-page="index"] .market-overview-metrics > .overview-metric > .metric-action .action-arrow { justify-self:end; }
+/* Compact the chart period controls without changing their one-row layout. */
+.st-key-turn_chart .turn-date-toolbar button,
+.st-key-turn_chart .turn-date-custom summary {
+  box-sizing:border-box; height:36px; min-height:36px; min-block-size:36px; padding-block:0;
+}
+/* Place growth from the low next to the current drawdown. */
+.stMain[data-page="status"] .status-current-values { display:flex; flex-wrap:wrap; align-items:end; gap:.3rem .8rem; min-width:0; }
+.stMain[data-page="status"] .status-growth { display:flex; flex-direction:column; gap:.08rem; min-width:0; color:#52742c; }
+.stMain[data-page="status"] .status-growth > span { font-size:clamp(13px,1vw,16px); line-height:1.2; }
+.stMain[data-page="status"] .status-reason-figures .status-growth strong { color:#52742c; line-height:1.15; white-space:nowrap; }
+/* Keep the current drawdown and growth side by side, including on phones. */
+.stMain[data-page="status"] .status-current-values { flex-wrap:nowrap; align-items:end; gap:.3rem; }
+.stMain[data-page="status"] .status-current-values > strong,
+.stMain[data-page="status"] .status-current-values .status-growth strong { font-size:clamp(20px,4.7vw,40px); white-space:nowrap; }
+.stMain[data-page="status"] .status-growth > span { white-space:nowrap; font-size:clamp(12px,2.7vw,16px); }
+@media (max-width:640px) {
+  .stMain[data-page="status"] .status-current-values > strong,
+  .stMain[data-page="status"] .status-current-values .status-growth strong { font-size:clamp(18px,4.5vw,27px); }
+}
+/* Match the bottom and current percentages in the status comparison. */
+.stMain[data-page="status"] .status-reason-figures .status-trough-inline strong {
+  font-size:clamp(20px,4.7vw,40px); white-space:nowrap;
+}
+@media (max-width:640px) {
+  .stMain[data-page="status"] .status-reason-figures .status-trough-inline strong {
+    font-size:clamp(18px,4.5vw,27px);
+  }
+}
