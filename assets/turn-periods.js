@@ -87,7 +87,7 @@
                     ...note, align:"left",
                     ...(endpoint ? {xref:"paper", x:1, xanchor:"left", xshift:compact ? 30 : 35, yshift:0} : {}),
                     text: typeof note.text === "string" ? (endpoint ? turnAnnotationText(note) : note.text) : note.text,
-                    font: { ...note.font, size: ["◐", "◑"].includes(note.text) ? 18 : (compact ? 11 : 13) }, borderpad: 2,
+                    font: { ...note.font, size: ["◐", "◑"].includes(note.text) ? 16 : (compact ? 11 : 13) }, borderpad: 2,
                 };
             });
             update.annotations = completeEndpointHalves(update.annotations);
