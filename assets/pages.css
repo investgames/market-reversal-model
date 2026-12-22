@@ -1903,3 +1903,13 @@ main.stMain[data-page] { padding-block-start:calc(clamp(1.25rem,4vw,3rem) + 56px
     font-size:clamp(18px,4.5vw,27px);
   }
 }
+/* Align both cards' top percentages at the bottom of the shared grid row. */
+.stMain[data-page="status"] .status-reason-figures .status-current-values {
+  align-self:end; align-items:flex-end;
+}
+.stMain[data-page="status"] .status-reason-figures .status-growth { align-self:end; }
+/* Add breathing room between the current drawdown and growth. */
+.drawdown-current-values { column-gap:clamp(1rem,2vw,1.4rem); }
+/* Keep scenario values level when a heading wraps. */
+.stMain[data-page="index"] .overview-scenario-card dl { display:flex; flex-direction:column; }
+.stMain[data-page="index"] .overview-scenario-card dd { margin-top:auto; }
