@@ -1025,3 +1025,123 @@
   .indicator-reference td:nth-child(3),.indicator-scale { min-width:0; max-width:100%; white-space:normal; }
 }
 
+
+/* Detailed methodology: readable narrative and compact evidence cards. */
+.method-detail-link { width:100%; min-height:52px; margin-top:.65rem; justify-content:space-between; }
+.method-detail { display:grid; gap:1rem; color:#203548; }
+.method-detail-intro,.method-detail-section {
+  min-width:0; padding:clamp(1rem,2vw,1.5rem); background:#fff;
+  border:1px solid #d5e4ee; border-radius:1rem; box-shadow:0 6px 20px #426eaa0d;
+}
+.method-detail-intro { background:linear-gradient(115deg,#edf6fb,#f9fcfd); }
+.method-detail-kicker { color:#527897; font-size:12px; font-weight:700; letter-spacing:.06em; }
+.method-detail h2,.method-detail h3,.method-detail p { margin:0; }
+.method-detail-intro h2 { margin:.3rem 0 .45rem; color:#203548; font-size:clamp(24px,2.1vw,32px); line-height:1.2; }
+.method-detail p { color:#38536a; font-size:17px; line-height:1.55; text-wrap:pretty; }
+.method-detail-section { display:grid; gap:.8rem; }
+.method-detail-heading { display:flex; align-items:center; gap:.7rem; }
+.method-detail-heading > span { display:grid; place-items:center; flex:none; width:2.1rem; height:2.1rem; border-radius:.65rem; background:#e5f1f8; color:#426eaa; font-size:14px; font-weight:750; }
+.method-detail-heading h2 { font-size:clamp(20px,1.5vw,24px); line-height:1.25; }
+.method-detail-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
+.method-detail-card { min-width:0; padding:.85rem 1rem; border:1px solid #dceaf2; border-radius:.75rem; background:#f6fafc; }
+.method-detail-card h3 { margin:0 0 .35rem; color:#294e69; font-size:18px; }
+.method-detail-card p { font-size:16px; line-height:1.45; }
+.method-detail-scales { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem; }
+.method-detail-scales span { display:flex; flex-direction:column; gap:.15rem; min-width:0; padding:.65rem .8rem; border:1px solid #dceaf2; border-radius:.65rem; background:#f6fafc; color:#38536a; font-size:16px; }
+.method-detail-scales b { color:#294e69; }
+.method-detail-formula { display:grid; gap:.35rem; padding:1rem; border:1px solid #c5ddea; border-radius:.75rem; background:#edf6fb; }
+.method-detail-formula span { color:#42647f; font-size:15px; font-weight:650; }
+.method-detail-formula strong { color:#254d79; font-size:clamp(19px,2vw,27px); line-height:1.3; overflow-wrap:anywhere; }
+.method-detail-formula small { color:#526c83; font-size:15px; line-height:1.45; }
+.method-detail .method-detail-note { padding:.75rem .9rem; border-left:3px solid #96b552; border-radius:0 .55rem .55rem 0; background:#f0f5e8; font-size:16px; }
+@media (max-width:640px) {
+  .method-detail { gap:.7rem; }
+  .method-detail-intro,.method-detail-section { padding:.9rem; }
+  .method-detail-grid { grid-template-columns:1fr; gap:.5rem; }
+  .method-detail-scales { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .method-detail p { font-size:16px; line-height:1.45; }
+  .method-detail-card { padding:.7rem .8rem; }
+  .method-detail-formula small { font-size:16px; }
+}
+
+.method-detail-approach { display:flex; flex-wrap:wrap; gap:.45rem; margin-top:.85rem; }
+.method-detail-approach span { padding:.35rem .7rem; border:1px solid #cfe2ee; border-radius:999px; background:#fff; color:#315d7b; font-size:15px; font-weight:650; line-height:1.3; }
+@media (max-width:640px) { .method-detail-approach span { font-size:16px; } }
+
+/* Quantitative method: distinguish the actual calculations from their explanations. */
+.method-quant { display:grid; gap:.7rem; min-width:0; padding:clamp(.85rem,1.5vw,1.15rem); background:#f3f8fc; border:1px solid #d6e6f0; border-radius:.8rem; }
+.method-quant-heading { display:grid; gap:.2rem; }
+.method-quant-heading > span { color:#587c98; font-size:12px; font-weight:750; letter-spacing:.06em; }
+.method-quant-heading h3 { margin:0; color:#294e69; font-size:19px; line-height:1.25; }
+.method-quant-formula { display:grid; gap:.3rem; min-width:0; padding:.7rem .85rem; background:#fff; border:1px solid #dceaf2; border-radius:.65rem; }
+.method-quant-formula > span { color:#526c83; font-size:14px; font-weight:650; }
+.method-quant-formula strong,.method-quant-row > strong { color:#254d79; font-size:clamp(16px,1.3vw,20px); line-height:1.4; font-weight:700; overflow-wrap:anywhere; }
+.method-detail .method-quant-explain { color:#526c83; font-size:15px; line-height:1.45; }
+.method-quant-distance { gap:.5rem; }
+.method-quant-row { display:grid; grid-template-columns:minmax(0,1fr); gap:.3rem; min-width:0; padding:.75rem .85rem; background:#fff; border:1px solid #dceaf2; border-radius:.65rem; }
+.method-quant-row > div { display:flex; align-items:center; gap:.5rem; color:#294e69; font-size:16px; font-weight:700; }
+.method-quant-row > div b { display:grid; place-items:center; flex:none; width:1.55rem; height:1.55rem; border-radius:.4rem; background:#e5f1f8; color:#426eaa; font-size:12px; }
+.method-detail .method-quant-row p { font-size:15px; line-height:1.4; color:#526c83; }
+@media (max-width:640px) {
+  .method-quant { padding:.75rem; gap:.6rem; }
+  .method-quant-formula,.method-quant-row { padding:.65rem; }
+  .method-quant-formula > span,.method-detail .method-quant-row p,.method-detail .method-quant-explain { font-size:16px; }
+}
+
+/* A universal diagram of the analysis, independent of the current market period. */
+.method-workflow { display:grid; gap:.9rem; min-width:0; padding:clamp(1rem,2vw,1.5rem); background:#fff; border:1px solid #d5e4ee; border-radius:1rem; box-shadow:0 6px 20px #426eaa0d; }
+.method-workflow-heading { display:grid; gap:.3rem; }
+.method-workflow-heading > span { color:#587c98; font-size:12px; font-weight:750; letter-spacing:.06em; }
+.method-workflow-heading h2 { margin:0; color:#203548; font-size:clamp(21px,1.8vw,27px); line-height:1.2; }
+.method-workflow-heading p { margin:0; color:#526c83; font-size:16px; line-height:1.4; }
+.method-workflow-steps { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.55rem; }
+.method-workflow-step { display:grid; align-content:start; gap:.35rem; min-width:0; padding:.8rem; background:#edf6fb; border:1px solid #d5e7f2; border-radius:.75rem; }
+.method-workflow-step > span { color:#426eaa; font-size:13px; font-weight:750; }
+.method-workflow-step strong { color:#294e69; font-size:18px; line-height:1.2; }
+.method-workflow-step p { margin:0; color:#526c83; font-size:16px; line-height:1.4; }
+@media (max-width:640px) {
+  .method-workflow { padding:.9rem; }
+  .method-workflow-steps { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.45rem; }
+  .method-workflow-step { padding:.7rem; }
+  .method-workflow-step strong { font-size:17px; }
+}
+
+/* Keep each indicator self-contained, including the CTA calculation. */
+.method-detail-inputs { align-items:start; }
+.method-detail-inputs .method-detail-card { display:grid; align-content:start; gap:.6rem; height:100%; }
+.method-detail-inputs .method-detail-card h3 { margin:0; }
+.method-detail-card--cta { grid-column:1 / -1; }
+.method-input-formula { display:grid; gap:.25rem; padding:.7rem .8rem; background:#fff; border:1px solid #dceaf2; border-radius:.6rem; }
+.method-input-formula span { color:#526c83; font-size:14px; font-weight:650; }
+.method-input-formula strong { color:#254d79; font-size:16px; line-height:1.4; overflow-wrap:anywhere; }
+.method-quant-cta { display:grid; gap:.65rem; margin-top:.15rem; padding:.8rem; background:#eaf3f9; border:1px solid #d5e5ef; border-radius:.7rem; }
+.method-detail .method-quant-cta p { font-size:16px; line-height:1.45; }
+@media (max-width:640px) {
+  .method-detail-card--cta { grid-column:auto; }
+  .method-input-formula span { font-size:16px; }
+  .method-quant-cta { padding:.65rem; }
+}
+
+/* Methodology examples and explanatory trajectory illustration. */
+.method-example,.method-path-figure { display:grid; gap:.75rem; min-width:0; margin:0; padding:1rem; border:1px solid #c8deed; border-radius:.8rem; background:#fff; }
+.method-example-heading,.method-path-figure figcaption { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.3rem .8rem; color:#294e69; }
+.method-example-heading strong,.method-path-figure figcaption strong { font-size:18px; }
+.method-example-heading span,.method-path-figure figcaption span { font-size:16px; color:#526c83; }
+.method-example-values { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem; }
+.method-example-values div { display:grid; gap:.2rem; padding:.65rem; border-radius:.6rem; background:#edf6fb; color:#38536a; }
+.method-example-values span { font-size:16px; }
+.method-example-values strong { color:#254d79; font-size:22px; }
+.method-example-result { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.7rem .85rem; border-radius:.6rem; background:#e9f2f8; color:#294e69; font-size:18px; }
+.method-example-result strong { color:#254d79; font-size:26px; white-space:nowrap; }
+.method-path-figure { background:#f6fafc; }
+.method-path-figure svg { display:block; width:100%; height:clamp(120px,18vw,180px); }
+.method-path-grid { fill:none; stroke:#d4e5ef; stroke-width:1; }
+.method-path-line { fill:none; stroke-width:3; vector-effect:non-scaling-stroke; stroke-linecap:round; stroke-linejoin:round; }
+.method-path-line--current { stroke:#426eaa; }
+.method-path-line--history { stroke:#799e3c; stroke-dasharray:7 5; }
+.method-path-legend { display:flex; flex-wrap:wrap; gap:.45rem 1.25rem; color:#38536a; font-size:16px; }
+.method-path-legend span::before { content:''; display:inline-block; width:1.5rem; border-top:3px solid #426eaa; margin-right:.4rem; vertical-align:middle; }
+.method-path-legend span + span::before { border-color:#799e3c; border-top-style:dashed; }
+@media (max-width:640px) { .method-example,.method-path-figure { padding:.75rem; } .method-example-values div { padding:.55rem .4rem; } .method-example-values strong { font-size:20px; } .method-detail .method-example p,.method-detail .method-path-figure p { font-size:18px; } }
+
+@media (max-width:640px) { .method-detail p, .method-detail-card p { font-size:18px; } }

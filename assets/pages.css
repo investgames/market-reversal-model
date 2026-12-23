@@ -1939,3 +1939,48 @@ main.stMain[data-page] { padding-block-start:calc(clamp(1.25rem,4vw,3rem) + 56px
   .stMain[data-page="indicators"] .indicator-chart-reference { gap:.35rem; }
   .stMain[data-page="indicators"] .indicator-chart-reference > span { padding:.45rem .5rem; }
 }
+
+/* Label the three indicator groups without changing their order. */
+.stMain:has(.analog-board) .method-design .method-features {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.35rem;
+}
+.stMain:has(.analog-board) .method-design .method-features > strong {
+  min-width:0; align-self:end; color:#42647f; font-size:16px; line-height:1.2;
+  font-weight:650; overflow-wrap:break-word;
+}
+
+/* Give each indicator column a clear heading and a consistent card rhythm. */
+.stMain:has(.analog-board) .method-design .method-features {
+  gap:.35rem .45rem; margin-top:.55rem;
+}
+.stMain:has(.analog-board) .method-design .method-features > strong {
+  display:flex; align-items:center; align-self:stretch; min-height:2.6rem; padding:.45rem .6rem;
+  border:1px solid #d5e5ef; border-radius:.55rem; background:#e9f3f9;
+  color:#31566f; font-size:15px; line-height:1.2; font-weight:700;
+}
+.stMain:has(.analog-board) .method-design .method-features > span {
+  display:flex; align-items:center; justify-content:flex-start; min-width:0;
+  min-height:2.8rem; padding:.45rem .6rem; border:1px solid #dbe7ee;
+  border-radius:.55rem; background:#fff; color:#31566f;
+  font-size:16px; line-height:1.25; text-align:left; overflow-wrap:break-word;
+}
+@media (max-width:620px) {
+  .stMain:has(.analog-board) .method-design .method-features { gap:.3rem; }
+  .stMain:has(.analog-board) .method-design .method-features > strong {
+    min-height:2.5rem; padding:.4rem; font-size:16px;
+  }
+  .stMain:has(.analog-board) .method-design .method-features > span {
+    min-height:2.65rem; padding:.4rem; font-size:16px; line-height:1.25;
+  }
+}
+
+/* Keep group headings compact, especially in the three-column mobile layout. */
+.stMain:has(.analog-board) .method-design .method-features > strong { font-size:14px; }
+@media (max-width:620px) {
+  .stMain:has(.analog-board) .method-design .method-features > strong { font-size:13px; }
+}
+
+/* Keep the current-situation figures in two columns at intermediate widths. */
+.stMain[data-page="index"] .market-overview-metrics .overview-pair {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}

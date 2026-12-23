@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Методология подробно: Market Reversal Agent</title>
+<link rel="stylesheet" href="assets/dashboard.css?v=c031b9da6487">
+<link rel="stylesheet" href="assets/pages.css?v=c031b9da6487">
+
+<script defer src="assets/pages.js?v=2ac20c83b558"></script>
+<script defer src="assets/turn-periods.js?v=2ac20c83b558"></script>
+</head><body class="stApp"><main class="stMain block-container static-stack" data-page="methodology" data-testid="stMainBlockContainer">
+<nav class="site-topbar" aria-label="Навигация и дата данных"><a class="detail-back dashboard-action" href="analogs.html#method-title" target="_self"><span class="action-arrow" aria-hidden="true">←</span> Назад</a><div class="site-data-date"><span class="calendar-icon" aria-hidden="true"></span><time datetime="2026-12-22">Данные на <b>22.12.2026</b></time><span class="date-fresh-icon" role="img" aria-label="Данные актуальны">✓</span></div></nav>
+<header class="hero spy-cover detail-cover"><div class="cover-top"><svg class="cover-logo" aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="14" width="5" height="8" rx="2"/><rect x="9.5" y="8" width="5" height="14" rx="2"/><rect x="17" y="2" width="5" height="20" rx="2"/></svg><div class="label">Market Reversal Agent</div></div><h1>Методология подробно</h1><p>Как данные превращаются в исторический аналог и сценарии SPY</p></header>
+<article class="method-detail" aria-label="Подробная методология">
+      <header class="method-detail-intro"><span class="method-detail-kicker">ПОДХОД МОДЕЛИ</span>
+        <h2>Технический анализ и количественные методы</h2>
+        <p>Мы объединяем технический анализ движения SPY и рыночных индикаторов с количественным сравнением исторических периодов. Модель измеряет глубину и длительность падения, тренд, позиции и настроение рынка, чтобы найти похожую ситуацию и построить сценарии на основе её дальнейшей динамики.</p>
+        <div class="method-detail-approach"><span>Динамика и тренд</span><span>Индикаторы рынка</span><span>Количественное сравнение</span></div>
+      </header>
+    </article>
+<section class="method-workflow" aria-label="Этапы работы модели">
+      <div class="method-workflow-heading"><span>КОЛИЧЕСТВЕННЫЙ ПОДХОД</span><h2>От данных к сценарию</h2><p>Четыре связанных этапа, которые повторяются при обновлении данных.</p></div>
+      <div class="method-workflow-steps">
+        <div class="method-workflow-step"><span>01</span><strong>Данные</strong><p>Цена SPY и четыре рыночных индикатора</p></div>
+        <div class="method-workflow-step"><span>02</span><strong>Траектории</strong><p>21 точка движения от пика и длительность</p></div>
+        <div class="method-workflow-step"><span>03</span><strong>Сходство</strong><p>Расстояние и поправка на полноту данных</p></div>
+        <div class="method-workflow-step"><span>04</span><strong>Сценарии</strong><p>Ориентиры на основе исторического аналога</p></div>
+      </div>
+    </section>
+<article class="method-detail" aria-label="Этапы методологии">
+      <section class="method-detail-section"><div class="method-detail-heading"><span>01</span><h2>Какие данные используются</h2></div>
+        <div class="method-detail-grid method-detail-inputs">
+          <div class="method-detail-card"><h3>SPY</h3>
+            <p>Дневной ряд скорректированных закрытий SPY масштабируется к последней доступной фактической цене. Это сохраняет сопоставимость исторических движений и текущего уровня.</p>
+            <p>Для каждой сессии модель определяет максимум цены с начала доступной истории, глубину относительно него и число сессий с последнего достижения этого максимума.</p>
+            <div class="method-input-formula"><span>Изменение от пика</span><strong>Просадка = 1 − P<sub>t</sub> / P<sub>пик</sub></strong></div>
+          </div>
+          <div class="method-detail-card"><h3>COT</h3>
+            <p>На основе отчётов CFTC берётся позиция категории Leveraged Funds по фьючерсам на S&amp;P 500. Чистая позиция нормируется на общий открытый интерес, чтобы сопоставлять периоды разного масштаба.</p>
+            <div class="method-input-formula"><span>Чистая позиция фондов</span><strong>COT, % = (лонги − шорты) / открытый интерес × 100</strong></div>
+            <p>Данные публикуются с задержкой; в историческом сравнении учитывается дата их доступности.</p>
+          </div>
+          <div class="method-detail-card method-detail-card--cta"><h3>CTA</h3>
+            <p>CTA здесь является расчётным индикатором тренда, а не наблюдаемой позицией реальных фондов. Модель сравнивает логарифмическое изменение цены SPY на трёх горизонтах с исторической волатильностью.</p>
+            <div class="method-quant-cta">
+              <div class="method-quant-heading"><span>МОДЕЛЬ ТРЕНДА</span><h3>Как рассчитывается CTA</h3></div>
+              <p>Для горизонтов 21, 63 и 126 сессий импульс цены делится на волатильность, приведённую к соответствующему горизонту.</p>
+              <div class="method-quant-formula"><span>Нормализованный импульс для горизонта k</span><strong>m<sub>k</sub> = ln(P<sub>t</sub> / P<sub>t−k</sub>) / (σ<sub>63</sub> × √k)</strong></div>
+              <div class="method-quant-formula"><span>Итоговая позиция модели</span><strong>CTA = 50 × (clip(среднее m<sub>k</sub>, −1, 1) − 1)</strong></div>
+              <p class="method-quant-explain">P: цена закрытия; σ<sub>63</sub>: стандартное отклонение дневных логарифмических доходностей за 63 сессии. Среднее по трём горизонтам ограничивается диапазоном от −1 до 1 и переводится в шкалу от −100 до 0. Для расчёта нужны не менее 127 закрытий и ненулевая волатильность.</p>
+              <div class="method-example" aria-label="Условный пример расчёта CTA">
+                <div class="method-example-heading"><strong>Условный пример расчёта CTA</strong><span>не реальные рыночные данные</span></div>
+                <div class="method-example-values"><div><span>21 сессия</span><strong>−0,6</strong></div><div><span>63 сессии</span><strong>−0,3</strong></div><div><span>126 сессий</span><strong>+0,3</strong></div></div>
+                <p>Средний нормализованный импульс: (−0,6 − 0,3 + 0,3) / 3 = <b>−0,2</b>.</p>
+                <div class="method-example-result"><span>50 × (−0,2 − 1)</span><strong>−60 п.</strong></div>
+                <p>Отрицательный импульс на двух горизонтах снижает итоговую оценку. Это значение расчётной модели, а не фактическая позиция фондов.</p>
+              </div>
+            </div>
+          </div>
+          <div class="method-detail-card"><h3>Fear &amp; Greed</h3>
+            <p>Модель использует готовые значения индекса CNN и исторического архива. Это агрегированный показатель настроений рынка США по шкале от 0 до 100: меньшие значения соответствуют большему страху.</p>
+            <p>Исторические значения сопоставляются с торговыми сессиями с учётом их доступности и допустимого срока актуальности.</p>
+          </div>
+          <div class="method-detail-card"><h3>VIX</h3>
+            <p>Индекс Cboe отражает ожидаемую волатильность S&amp;P 500 на ближайшие 30 дней, рассчитанную по ценам опционов. Для каждой сессии сравнивается дневное значение на закрытие.</p>
+            <p>Внутридневные максимумы и минимумы доступны в подсказке графика, но в расчёт сходства не входят.</p>
+          </div>
+        </div>
+        <p class="method-detail-note">Источники: Yahoo Finance, CFTC, CNN и архив данных, Cboe. Пропущенные значения не заменяются вымышленными.</p>
+      </section>
+      <section class="method-detail-section"><div class="method-detail-heading"><span>02</span><h2>Как выбираются периоды</h2></div>
+        <p>Текущее движение измеряется от последнего пика до последнего закрытия. Для сравнения рассматриваются выбранные завершённые исторические падения. В каждом историческом падении модель перебирает возможные даты сравнения и выбирает наиболее похожую.</p>
+        <p>Сопоставляется не только глубина на одну дату: сравнивается весь пройденный путь от пика. Длительность учитывается отдельно в торговых сессиях.</p>
+        <figure class="method-path-figure" aria-label="Схема сравнения траекторий">
+          <figcaption><strong>Сравнение формы падения</strong><span>Схема: не реальные рыночные данные</span></figcaption>
+          <svg viewBox="0 0 600 145" role="img" aria-label="Две условные траектории от пика сравниваются в одинаковых долях пути" preserveAspectRatio="none"><path class="method-path-grid" d="M20 30H580 M20 75H580 M20 120H580"/><path class="method-path-line method-path-line--current" d="M20 31 L90 44 L160 38 L230 65 L300 60 L370 91 L440 85 L510 107 L580 99"/><path class="method-path-line method-path-line--history" d="M20 31 L90 38 L160 48 L230 53 L300 71 L370 82 L440 95 L510 98 L580 113"/></svg>
+          <div class="method-path-legend"><span>Текущий период</span><span>Исторический период</span></div>
+          <p>Обе линии приводятся к 21 точке по доле пути от пика. Продолжительность сравнивается отдельно, поэтому периоды могут иметь разную длину.</p>
+        </figure>
+      </section>
+      <section class="method-detail-section"><div class="method-detail-heading"><span>03</span><h2>Как рассчитывается расстояние</h2></div>
+        <p>Каждую траекторию от пика приводим к 21 точке по доле пройденного пути. Затем сравниваем глубину просадки на этих точках, длительность и доступные значения индикаторов. Различия приводятся к сопоставимым шкалам:</p>
+        <div class="method-detail-scales"><span><b>Просадка</b> 10 п.п.</span><span><b>Длительность</b> 30 торговых сессий</span><span><b>COT</b> 25 п.п.</span><span><b>CTA</b> 200 п.</span><span><b>Fear &amp; Greed</b> 100 п.</span><span><b>VIX</b> 20 п.</span></div>
+        <div class="method-quant method-quant-distance">
+          <div class="method-quant-heading"><span>КОЛИЧЕСТВЕННОЕ СРАВНЕНИЕ</span><h3>Из чего складывается расстояние</h3></div>
+          <div class="method-quant-row"><div><b>01</b><span>Форма просадки</span></div><strong>E<sub>цена</sub> = среднее [ (d<sub>ист</sub> − d<sub>тек</sub>) / 0,10 ]²</strong><p>Среднее по 21 сопоставленной точке. d: глубина от пика, выраженная долей.</p></div>
+          <div class="method-quant-row"><div><b>02</b><span>Длительность</span></div><strong>E<sub>срок</sub> = [ (L<sub>ист</sub> − L<sub>тек</sub>) / 30 ]²</strong><p>L: количество торговых сессий от пика до даты сравнения.</p></div>
+          <div class="method-quant-row"><div><b>03</b><span>Рыночные индикаторы</span></div><strong>E<sub>j</sub> = среднее [ (I<sub>ист</sub> − I<sub>тек</sub>) / s<sub>j</sub> ]²</strong><p>Для каждого доступного индикатора j используются его шкала s<sub>j</sub> и совпадающие точки с данными. Нужно не меньше 11 пар из 21.</p></div>
+          <div class="method-quant-row"><div><b>04</b><span>Общее расстояние</span></div><strong>D = √(E<sub>цена</sub> + E<sub>срок</sub> + Σ E<sub>j</sub>)</strong><p>Модель суммирует квадратичные различия и извлекает корень. Чем меньше D, тем ближе периоды по выбранным характеристикам.</p></div>
+        </div>
+        <p>Цена между наблюдениями приводится к общим точкам линейной интерполяцией; для индикаторов берутся ближайшие наблюдения соответствующих траекторий. Длительность сохраняется отдельным показателем.</p>
+        <div class="method-detail-formula"><span>Сходство с периодом</span><strong>100 × (1 + N) / (5 × (1 + D))</strong><small>D: расстояние; N: число индикаторов с достаточными данными, от 0 до 4.</small></div>
+        <p>Чем меньше расстояние и полнее данные, тем выше сходство. Среди возможных дат каждого периода выбирается дата с наибольшим сходством, затем периоды сортируются по этому показателю.</p>
+      </section>
+      <section class="method-detail-section"><div class="method-detail-heading"><span>04</span><h2>Доступность и ограничения данных</h2></div>
+        <p>COT публикуется с задержкой, поэтому дата наблюдения и дата доступности различаются. Для исторических данных модель использует известную дату публикации, а при её отсутствии использует доступные даты первого получения или обновления. Устаревшие или недостаточно полные ряды исключаются из соответствующего сравнения.</p>
+        <p>Поправка на полноту снижает сходство, если часть индикаторов недоступна. Процент сходства описывает близость исторических данных, а не вероятность повторения исхода.</p>
+      </section>
+      <section class="method-detail-section"><div class="method-detail-heading"><span>05</span><h2>Как строятся сценарии</h2></div>
+        <p>Период с наибольшим сходством становится историческим аналогом и задаёт тип статуса. Его последующие закрытия масштабируются относительно исторического и текущего пиков SPY. Расчётный ориентир разворота сопоставляется с уже достигнутым минимумом.</p>
+        <div class="method-detail-grid method-detail-scenarios"><div class="method-detail-card"><h3>Сценарий 1</h3><p>Рост от уже достигнутого минимума с использованием последующего восстановления исторического аналога.</p></div><div class="method-detail-card"><h3>Сценарий 2</h3><p>Снижение к расчётному ориентиру по аналогу, затем рост по его историческому восстановлению.</p></div></div>
+        <p class="method-detail-note">Это условные траектории, а не обещание будущей цены. Ранний сигнал описывает текущие индикаторы; подтверждение разворота проверяется по фактическим дневным закрытиям.</p>
+      </section>
+    </article>
+</main></body></html>
