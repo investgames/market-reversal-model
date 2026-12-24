@@ -567,3 +567,90 @@ showCharts().catch(error => {
         chart.textContent = "Не удалось отобразить график. Обновите страницу.";
     }
 });
+
+function methodPeriodRange(preset, minimum, maximum) {
+    if (preset === "MAX") return [minimum, maximum];
+    const end = new Date(`${maximum}T00:00:00Z`);
+    let start;
+    if (preset === "YTD") start = new Date(Date.UTC(end.getUTCFullYear(), 0, 1));
+    else {
+        const months = Number.parseInt(preset, 10) * (preset.endsWith("Y") ? 12 : 1);
+        const day = end.getUTCDate();
+        start = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth() - months, 1));
+        const last = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 0)).getUTCDate();
+        start.setUTCDate(Math.min(day, last));
+    }
+    const iso = start.toISOString().slice(0, 10);
+    return [iso < minimum ? minimum : iso, maximum];
+}
+
+function setupMethodPeriods() {
+    for (const toolbar of document.querySelectorAll('.method-period-toolbar')) {
+        const chart = toolbar.closest('.method-real-chart');
+        const buttons = [...toolbar.querySelectorAll('[data-method-period]')];
+        const form = toolbar.querySelector('.method-custom-dates');
+        const toggle = toolbar.querySelector('.method-dates-toggle');
+        const start = form.querySelector('[name="start"]');
+        const end = form.querySelector('[name="end"]');
+        const dates = chart.querySelectorAll('.method-real-dates time');
+        const years = chart.querySelector('.method-real-years');
+        const minTime = Date.parse(`${toolbar.dataset.min}T00:00:00Z`);
+        const maxTime = Date.parse(`${toolbar.dataset.max}T00:00:00Z`);
+        const xFor = date => 8 + 984 * (Date.parse(`${date}T00:00:00Z`) - minTime) / Math.max(maxTime - minTime, 1);
+        const rows = [...chart.querySelectorAll('.method-real-row')].map(row => ({
+            row, svg: row.querySelector('svg'), range: row.querySelector('div span'),
+            points: [...row.querySelectorAll('circle[data-observed]')].map(node => ({
+                date: node.dataset.observed, value: Number(node.dataset.value), y: Number(node.getAttribute('cy'))
+            }))
+        }));
+        function render(from, until, preset) {
+            for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.methodPeriod === preset));
+            start.value = from; end.value = until;
+            const first = xFor(from), last = xFor(until);
+            for (const {row, svg, range, points} of rows) {
+                const visible = points.filter(point => point.date >= from && point.date <= until);
+                svg.style.visibility = visible.length ? '' : 'hidden';
+                if (!visible.length) { range.textContent = 'Нет данных за период'; continue; }
+                const low = Math.min(...visible.map(p => p.value)), high = Math.max(...visible.map(p => p.value));
+                const ys = visible.map(p => p.y), top = Math.min(...ys), bottom = Math.max(...ys);
+                const margin = Math.max((bottom - top) * .12, 1);
+                const left = Math.max(0, first - 8), width = Math.max(16, last - first + 16);
+                svg.setAttribute('viewBox', `${left} ${top - margin} ${width} ${Math.max(2 * margin, bottom - top + 2 * margin)}`);
+                const format = value => value.toLocaleString('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2});
+                range.textContent = `${format(low)} - ${format(high)} ${row.dataset.unit}`;
+                const grid = svg.querySelector('.method-real-grid');
+                const mid = (top + bottom) / 2;
+                grid.setAttribute('d', `M${left} ${top}h${width} M${left} ${mid}h${width} M${left} ${bottom}h${width}`);
+            }
+            for (const [node, value] of [[dates[0], from], [dates[1], until]]) {
+                node.dateTime = value;
+                const [y,m,d] = value.split('-'); node.textContent = `${d}.${m}.${y}`;
+            }
+            if (years) {
+                years.replaceChildren();
+                const fromYear = Number(from.slice(0,4)), endYear = Number(until.slice(0,4));
+                const step = endYear - fromYear > 8 ? 5 : endYear - fromYear > 3 ? 2 : 1;
+                for (let year = fromYear + 1; year <= endYear; year++) {
+                    const date = `${year}-01-01`;
+                    if (year % step || date >= until) continue;
+                    const label = document.createElement('span'); label.textContent = String(year);
+                    label.style.left = `${100 * (xFor(date) - first) / Math.max(last - first, 1)}%`;
+                    years.appendChild(label);
+                }
+            }
+        }
+        for (const button of buttons) button.addEventListener('click', () => {
+            const period = button.dataset.methodPeriod;
+            render(...methodPeriodRange(period, toolbar.dataset.min, toolbar.dataset.max), period);
+            form.hidden = true; toggle.setAttribute('aria-expanded', 'false');
+        });
+        toggle.addEventListener('click', () => { form.hidden = !form.hidden; toggle.setAttribute('aria-expanded', String(!form.hidden)); });
+        form.addEventListener('submit', event => {
+            event.preventDefault();
+            end.setCustomValidity(start.value > end.value ? 'Дата окончания должна быть не раньше начала' : '');
+            if (!form.reportValidity()) return;
+            render(start.value, end.value, null); form.hidden = true; toggle.setAttribute('aria-expanded', 'false');
+        });
+    }
+}
+setupMethodPeriods();

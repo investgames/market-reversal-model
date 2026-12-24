@@ -1027,7 +1027,7 @@
 
 
 /* Detailed methodology: readable narrative and compact evidence cards. */
-.method-detail-link { width:100%; min-height:52px; margin-top:.65rem; justify-content:space-between; }
+.method-detail-link { box-sizing:border-box; inline-size:100%; min-height:52px; margin-top:0; justify-content:space-between; font-size:clamp(18px,1.35vw,23px); }
 .method-detail { display:grid; gap:1rem; color:#203548; }
 .method-detail-intro,.method-detail-section {
   min-width:0; padding:clamp(1rem,2vw,1.5rem); background:#fff;
@@ -1190,7 +1190,7 @@
 @media (max-width:760px) { .method-cta-columns,.method-distance-grid { grid-template-columns:minmax(0,1fr); } }
 
 @media (min-width:761px) { .method-workflow-steps { grid-template-columns:repeat(4,minmax(0,1fr)); } }
-@media (min-width:641px) and (max-width:760px) { .method-workflow-steps { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (min-width:641px) and (max-width:760px) { .method-workflow-steps { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 
 /* Keep the methodology themes aligned in a single row. */
 .method-detail-approach { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.4rem; }
@@ -1518,4 +1518,95 @@
   .method-real-row svg { height:92px; }
   .method-real-price svg { height:140px; }
   .method-real-years { margin-left:0; font-size:16px; }
+}
+
+/* Responsive methodology: preserve readable labels and prevent clipped formulas */
+@media (min-width:641px) and (max-width:1100px) {
+  .method-positioning-pair .method-cta-formulas { grid-template-columns:minmax(0,1fr); }
+  .method-detail .method-indicator-section p, .method-detail .method-quant-row p { font-size:17px; line-height:1.45; }
+  .method-real-table th,.method-real-table td { padding:.7rem; }
+}
+@media (max-width:640px) {
+  .method-detail, .method-detail-section, .method-detail-card, .method-quant, .method-real-chart, .method-real-comparison { min-width:0; }
+  .method-detail .method-quant-formula strong, .method-detail .method-quant-row strong, .method-detail-formula strong, .method-input-formula strong { overflow-wrap:anywhere; word-break:normal; line-height:1.4; }
+  .method-detail .method-quant-formula strong { font-size:18px; }
+  .method-detail .method-indicator-section > span, .method-detail .method-quant-formula > span, .method-detail .method-quant-row > div { font-size:16px; }
+  .method-detail .method-indicator-section p, .method-detail .method-quant-row p, .method-detail .method-quant-formula p { font-size:18px; line-height:1.45; }
+  .method-real-table tr { grid-template-columns:minmax(0,1fr); }
+  .method-real-table th { grid-column:auto; }
+  .method-real-table td { grid-template-columns:minmax(0,1fr); overflow-wrap:break-word; }
+  .method-direction { min-width:0; }
+  .method-real-row > div { flex-wrap:wrap; gap:.3rem .6rem; }
+}
+
+.method-period-toolbar { display:grid; gap:.5rem; min-width:0; }
+.method-periods { display:flex; flex-wrap:wrap; gap:.35rem; }
+.method-periods button,.method-custom-dates button { min-height:40px; padding:.35rem .7rem; border:1px solid #a9bfd3; border-radius:.65rem; background:#fff; color:#234e78; font-family:inherit; font-size:16px; font-weight:600; line-height:1.2; cursor:pointer; }
+.method-periods button[aria-pressed="true"] { background:#dcebf7; border-color:#426eaa; }
+.method-custom-dates:not([hidden]) { display:flex; flex-wrap:wrap; align-items:end; gap:.6rem; }
+.method-custom-dates label { display:grid; gap:.25rem; color:#38536a; font-size:16px; }
+.method-custom-dates input { min-height:40px; max-width:100%; padding:.35rem; border:1px solid #a9bfd3; border-radius:.5rem; font:inherit; }
+@media (max-width:640px) { .method-periods { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.3rem; } .method-periods button { min-width:0; min-height:52px; padding:.3rem .1rem; font-size:16px; } .method-periods .method-dates-toggle { grid-column:1 / -1; min-height:52px; } .method-custom-dates:not([hidden]) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); } .method-custom-dates button { grid-column:1 / -1; min-height:52px; } }
+
+/* Methodology layout on small phones and tablets */
+@media (max-width:1100px) {
+  .method-detail-inputs .method-cta-card { grid-template-columns:minmax(0,1fr); }
+  .method-cta-card > *, .method-cta-indicator-scale, .method-cta-formulas { min-width:0; }
+  .method-cta-indicator-scale { grid-template-columns:minmax(0,1fr); }
+  .method-cta-indicator-scale > * { min-width:0; }
+  .method-cta-indicator-scale .method-indicator-ends span { min-width:0; overflow-wrap:break-word; }
+}
+@media (max-width:640px) {
+  .method-detail { gap:.7rem; }
+  .method-detail-intro, .method-detail-section { padding:.85rem; }
+  .method-detail-section { gap:.65rem; }
+  .method-detail-section h2 { font-size:20px; line-height:1.2; }
+  .method-detail-intro h2 { font-size:22px; line-height:1.2; }
+  .method-detail p, .method-detail-card p { font-size:18px; line-height:1.4; }
+  .method-detail-inputs .method-input-card, .method-detail-inputs .method-cta-card, .method-detail-inputs .method-indicator-card { padding:.8rem; }
+  .method-cta-indicator-scale .method-indicator-ends { gap:.3rem; font-size:16px; }
+  .method-periods button { min-width:0; }
+}
+
+/* Keep the methodology period selector aligned and compact */
+@media (min-width:641px) {
+  .method-periods { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)) minmax(110px,1.9fr); gap:.3rem; }
+  .method-periods button { min-width:0; padding:.35rem .1rem; white-space:nowrap; }
+}
+@media (max-width:640px) {
+  .method-periods .method-dates-toggle { grid-column:1 / -1; }
+}
+
+/* Consistent calculation blocks for COT and CTA */
+.method-positioning-pair .method-quant-cta, .method-positioning-pair .method-cot-calculation { min-width:0; align-self:start; margin-top:0; border-top:1px solid #e1eaf0; padding-top:.85rem; }
+.method-positioning-pair .method-quant-heading { margin:0 0 .65rem; }
+.method-positioning-pair .method-cot-calculation .method-input-formula { margin:0; padding:.65rem; background:#f6fafc; }
+.method-positioning-pair .method-cot-calculation .method-input-formula strong { text-align:center; padding:.5rem 0; }
+.method-positioning-pair .method-cta-formulas .method-quant-formula { grid-template-rows:auto minmax(3.2em,auto) 1fr; gap:.45rem; }
+.method-positioning-pair .method-cta-formulas .method-quant-formula strong { display:block; align-self:center; text-align:center; font-size:clamp(14px,.9vw,17px); }
+@media (max-width:760px) { .method-positioning-pair .method-cta-formulas .method-quant-formula { grid-template-rows:auto; } }
+
+/* Period selection: aligned cards and compact reference labels */
+#method-periods .method-period-card { display:grid; grid-template-rows:auto 1fr auto; align-content:start; gap:.65rem; min-width:0; padding:1rem; }
+.method-period-card-title { display:flex; align-items:center; gap:.55rem; min-width:0; }
+.method-period-card-title > span { display:grid; place-items:center; flex:0 0 1.8rem; height:1.8rem; border-radius:.45rem; color:#426eaa; background:#e2eef6; font-size:13px; font-weight:750; }
+.method-period-card-title h3 { margin:0; }
+.method-period-path,.method-period-years { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem; min-height:2.8rem; box-sizing:border-box; padding-top:.65rem; border-top:1px solid #d5e4ee; color:#365c7a; font-size:15px; line-height:1.35; }
+.method-period-path span:nth-child(even) { color:#80a8c0; }
+.method-period-years span { padding:.2rem .45rem; border-radius:.4rem; background:#e6f0f7; font-weight:600; }
+@media (max-width:640px) { .method-period-path,.method-period-years { font-size:16px; } }
+
+/* Keep reference years on one balanced line across screen sizes */
+.method-period-years { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.2rem; }
+.method-period-years span { min-width:0; padding:.2rem .1rem; text-align:center; font-size:clamp(14px,1vw,16px); }
+
+/* Compact phone period controls */
+@media (max-width:640px) {
+  .method-periods { grid-template-columns:repeat(6,minmax(0,1fr)); gap:.25rem; }
+  .method-periods .method-dates-toggle { grid-column:span 2; padding:.2rem; line-height:1.05; }
+}
+
+@media (max-width:360px) {
+  .method-periods { grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.25fr) repeat(2,minmax(0,1fr)); }
+  .method-periods button { padding-left:0; padding-right:0; letter-spacing:-.25px; }
 }
