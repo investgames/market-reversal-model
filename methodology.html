@@ -2,8 +2,8 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Методология подробно: Market Reversal Agent</title>
-<link rel="stylesheet" href="assets/dashboard.css?v=3e46d2ac01ac">
-<link rel="stylesheet" href="assets/pages.css?v=3e46d2ac01ac">
+<link rel="stylesheet" href="assets/dashboard.css?v=2080b4dc9503">
+<link rel="stylesheet" href="assets/pages.css?v=2080b4dc9503">
 
 <script defer src="assets/pages.js?v=dbd6a303ccc2"></script>
 <script defer src="assets/turn-periods.js?v=dbd6a303ccc2"></script>
@@ -66,7 +66,7 @@
               <div class="method-quant-heading"><h3>Методика расчета</h3></div>
               <div class="method-cta-formulas">
                 <div class="method-quant-formula"><span>Нормализация доходности</span><strong>m<sub>k</sub> = ln(P<sub>t</sub> / P<sub>t−k</sub>) / (σ<sub>v</sub> × √k)</strong><p>Логарифмическая доходность делится на волатильность, масштабированную на длительность периода</p></div>
-                <div class="method-quant-formula"><span>Агрегирование импульсов</span><strong><span class="method-math-chunk">CTA = 50 ×</span> <span class="method-math-chunk">(clip(среднее m<sub>k</sub>, −1, 1)</span> <span class="method-math-chunk">− 1)</span></strong><p>Средний импульс ограничивается диапазоном от −1 до +1 и переводится в шкалу CTA</p></div>
+                <div class="method-quant-formula"><span>Агрегирование импульсов</span><strong class="method-cta-one-line"><span class="method-math-chunk">CTA = 50 ×</span> <span class="method-math-chunk">(clip(среднее m<sub>k</sub>, −1, 1)</span> <span class="method-math-chunk">− 1)</span></strong><p>Средний импульс ограничивается диапазоном от −1 до +1 и переводится в шкалу CTA</p></div>
               </div>
               <p class="method-quant-explain">P - цена закрытия; k - горизонт в торговых сессиях; σ<sub>v</sub> - стандартное отклонение дневных логарифмических доходностей за окно v; v - длина окна волатильности</p>
             </div>
