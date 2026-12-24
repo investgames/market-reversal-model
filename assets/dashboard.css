@@ -1610,3 +1610,38 @@
   .method-periods { grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.25fr) repeat(2,minmax(0,1fr)); }
   .method-periods button { padding-left:0; padding-right:0; letter-spacing:-.25px; }
 }
+
+/* Keep zoomed paths inside their charts and observation targets invisible */
+.method-real-row svg { overflow:hidden; }
+.method-real-row circle:hover { opacity:0; }
+
+.method-cot-current { color:#426eaa; font-size:14px; line-height:1.35; }
+@media (max-width:640px) { .method-cot-current { font-size:16px; } }
+
+.method-real-row .method-color-legend { list-style:none; margin:.35rem 0 0; padding:0; display:grid; gap:.2rem; color:#626971; font-size:12px; line-height:1.35; }
+.method-color-legend li { display:flex; align-items:center; gap:.35rem; }
+.method-color-legend li::before { content:""; flex:none; width:.5rem; height:.5rem; border-radius:50%; background:#87939D; }
+.method-color-legend .method-color-red::before { background:#C00000; }
+.method-color-legend .method-color-green::before { background:#95B554; }
+@media (max-width:640px) { .method-real-row .method-color-legend { width:100%; display:flex; flex-wrap:wrap; gap:.25rem .8rem; font-size:14px; } }
+
+.method-period-legend { display:flex; flex-wrap:wrap; gap:.4rem 1rem; margin:.6rem 0; color:#40566c; font-size:14px; }
+.method-period-legend span { display:inline-flex; align-items:center; gap:.35rem; }
+.method-period-legend span::before { content:""; width:.75rem; height:.75rem; border-radius:3px; background:#F2C46D; opacity:.75; }
+.method-period-legend .method-period-legend-crisis::before { background:#E6A3AA; }
+@media (max-width:640px) { .method-period-legend { font-size:16px; } }
+
+.method-cta-formulas .method-math-chunk { display:inline; white-space:nowrap; }
+
+.method-distance-group { display:grid; align-content:start; gap:.55rem; min-width:0; }
+.method-detail .method-distance-group h4 { margin:0; color:#162f4b; font-size:17px; font-weight:700; }
+.method-distance-total { margin-top:.55rem; }
+@media (max-width:760px) { .method-detail .method-distance-group h4 { font-size:18px; } }
+
+.method-distance-group { padding:.85rem; border:1px solid #d5e5ef; border-radius:.7rem; background:#fff; }
+.method-distance-group .method-quant-row { background:#f6f9fc; }
+
+.method-distance-total { margin-top:.8rem; padding:1rem 1.15rem; background:#e4f0f7; border:1px solid #b5d3e5; border-left:4px solid #426eaa; }
+.method-detail .method-distance-total h4 { margin:0; color:#162f4b; font-size:19px; }
+.method-distance-total > strong { font-size:clamp(20px,1.8vw,25px); }
+@media (max-width:760px) { .method-distance-total { padding:.85rem; } .method-distance-total > strong { font-size:20px; } }
