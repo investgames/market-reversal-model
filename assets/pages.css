@@ -2043,3 +2043,11 @@ main.stMain[data-page] { padding-block-start:calc(clamp(1.25rem,4vw,3rem) + 56px
   .stMain[data-page="index"] .overview-pair > .metric-action { padding:0 1rem .65rem; }
   .stMain[data-page="index"] :is(.overview-pair,.overview-outlook) .metric-action > .dashboard-action { min-height:52px; }
 }
+
+@media (max-width:640px) {
+  .stMain[data-page="methodology"] .spy-cover.detail-cover { padding:.6rem; }
+  .stMain[data-page="methodology"] .spy-cover.detail-cover h1 { font-size:21px; line-height:1.15; }
+  .stMain[data-page="methodology"] .spy-cover.detail-cover p { font-size:18px; line-height:1.3; white-space:normal; }
+}
+
+@media (max-width:640px) { .stMain[data-page="methodology"] .spy-cover.detail-cover p { font-size:14px; } }

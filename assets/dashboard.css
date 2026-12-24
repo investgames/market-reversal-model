@@ -1651,3 +1651,83 @@
 
 .method-positioning-pair .method-cta-formulas .method-quant-formula strong.method-cta-one-line { font-size:clamp(12px,.85vw,16px); }
 @media (max-width:760px) { .method-positioning-pair .method-cta-formulas .method-quant-formula strong.method-cta-one-line { font-size:clamp(12px,3.8vw,16px); } }
+
+/* Compact methodology on phones */
+@media (max-width:640px) {
+  .method-detail { gap:.4rem; }
+  .method-detail-intro, .method-detail-section, .method-workflow { padding:.6rem; border-radius:.7rem; }
+  .method-detail-section, .method-workflow { gap:.4rem; }
+  .method-detail-intro h2 { font-size:19px; line-height:1.2; margin:.2rem 0 .35rem; }
+  .method-detail-section h2, .method-workflow-heading h2 { font-size:19px; line-height:1.2; }
+  .method-detail-heading { gap:.5rem; }
+  .method-detail-heading > span { width:1.65rem; height:1.65rem; border-radius:.5rem; }
+  .method-detail p, .method-detail-card p, .method-detail .method-indicator-section p,
+  .method-detail .method-quant-row p, .method-detail .method-quant-formula p { font-size:18px; line-height:1.35; }
+  .method-detail .method-indicator-section > span, .method-detail .method-quant-formula > span,
+  .method-detail .method-quant-row > div, .method-real-row span, .method-color-legend li { font-size:16px; }
+  .method-workflow-steps { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4rem; }
+  .method-workflow-step { min-height:52px; padding:.5rem; gap:.15rem; }
+  .method-workflow-step strong { font-size:17px; }
+  .method-workflow-step p, .method-workflow-heading p { font-size:16px; line-height:1.3; }
+  .method-detail-inputs .method-input-card, .method-detail-inputs .method-cta-card,
+  .method-detail-inputs .method-indicator-card, #method-periods .method-period-card { padding:.55rem; }
+  .method-positioning-pair .method-indicator-section, .method-indicator-section,
+  .method-positioning-pair .method-cta-card > .method-indicator-section { padding:.4rem 0; gap:.15rem; }
+  .method-quant, .method-real-chart, .method-real-comparison { padding:.55rem; border-radius:.65rem; }
+  .method-distance-group, .method-distance-total, .method-detail-formula { padding:.55rem; }
+  .method-real-row { padding:.35rem 0; gap:.25rem; }
+  .method-real-row svg { height:72px; }
+  .method-real-price svg { height:112px; }
+  .method-real-row .method-color-legend { gap:.25rem .7rem; font-size:16px; }
+  .method-real-table tr { padding:.55rem; margin-bottom:.35rem; gap:.3rem; }
+  .method-real-table td { gap:.2rem; }
+  .method-periods button, .method-periods .method-dates-toggle, .method-custom-dates button { min-height:52px; }
+  .method-positioning-pair .method-cta-formulas .method-quant-formula strong.method-cta-one-line { font-size:16px; }
+}
+
+/* Compact phone chart controls and legends */
+@media (max-width:640px) {
+  .method-periods { grid-template-columns:repeat(4,minmax(0,1fr)); gap:.25rem; }
+  .method-periods button, .method-periods .method-dates-toggle { min-height:52px; font-size:16px; white-space:nowrap; }
+  .method-periods .method-dates-toggle { grid-column:span 2; }
+  .method-real-row .method-color-legend { width:100%; min-width:0; display:flex; flex-wrap:nowrap; overflow-x:auto; gap:.3rem .7rem; }
+  .method-real-row .method-color-legend li { flex:0 0 auto; white-space:nowrap; }
+  .method-real-table { display:table; width:100%; border:1px solid #d5e4ee; overflow:hidden; table-layout:fixed; }
+  .method-real-table thead { display:table-header-group; }
+  .method-real-table tbody { display:table-row-group; }
+  .method-real-table tr { display:table-row; padding:0; margin:0; background:transparent; border:0; }
+  .method-real-table th, .method-real-table td { display:table-cell; padding:.55rem .45rem; border-bottom:1px solid #e1eaf0; font-size:16px; vertical-align:middle; overflow-wrap:anywhere; }
+  .method-real-table thead th:first-child { width:45%; }
+  .method-real-table thead th:nth-child(2) { background:#f9eded; color:#9b4e49; }
+  .method-real-table td::before { content:none; }
+}
+
+.method-real-table thead th:nth-child(2) { background:#f9eded; color:#9b4e49; }
+
+/* Smaller methodology typography on phones */
+@media (max-width:640px) {
+  .method-detail p, .method-detail-card p, .method-detail .method-indicator-section p,
+  .method-detail .method-quant-row p, .method-detail .method-quant-formula p,
+  .method-detail-formula small { font-size:14px; line-height:1.35; }
+  .method-detail-card h3, .method-detail .method-distance-group h4,
+  .method-real-comparison h3 { font-size:16px; line-height:1.25; }
+  .method-detail-section h2, .method-workflow-heading h2, .method-detail-intro h2 { font-size:18px; }
+  .method-detail .method-indicator-section > span, .method-detail .method-quant-formula > span,
+  .method-detail .method-quant-row > div, .method-detail-formula span,
+  .method-workflow-step strong, .method-real-table th, .method-real-table td { font-size:14px; }
+  .method-workflow-step p, .method-workflow-heading p, .method-real-row span { font-size:14px; }
+  .method-real-row .method-color-legend { display:flex; flex-wrap:nowrap; justify-content:space-between; gap:.1rem; overflow-x:visible; }
+  .method-real-row .method-color-legend li { flex:0 1 auto; min-width:0; white-space:nowrap; font-size:clamp(10px,2.7vw,12px); gap:.2rem; }
+  .method-color-legend li::before { width:.4rem; height:.4rem; }
+}
+
+/* Compact normalization cards on phones */
+@media (max-width:640px) {
+  .method-normalization { gap:.4rem; padding:.55rem; }
+  .method-normalization-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.35rem; }
+  .method-normalization-card { padding:.5rem; gap:.2rem; border-radius:.5rem; }
+  .method-normalization-card strong { font-size:13px; line-height:1.2; overflow-wrap:anywhere; }
+  .method-detail .method-normalization-card p { font-size:13px; line-height:1.3; overflow-wrap:anywhere; }
+  .method-normalization .method-quant-heading h3 { font-size:16px; line-height:1.2; }
+  .method-normalization .method-quant-heading > span { font-size:11px; }
+}
