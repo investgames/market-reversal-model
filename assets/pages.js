@@ -596,7 +596,9 @@ function setupMethodPeriods() {
         const years = chart.querySelector('.method-real-years');
         const minTime = Date.parse(`${toolbar.dataset.min}T00:00:00Z`);
         const maxTime = Date.parse(`${toolbar.dataset.max}T00:00:00Z`);
-        const xFor = date => 8 + 984 * (Date.parse(`${date}T00:00:00Z`) - minTime) / Math.max(maxTime - minTime, 1);
+        const day = 86_400_000;
+        const timeSpan = Math.max(maxTime - minTime, day);
+        const xFor = date => 8 + 984 * (Date.parse(`${date}T00:00:00Z`) - minTime) / timeSpan;
         const rows = [...chart.querySelectorAll('.method-real-row')].map(row => ({
             row, svg: row.querySelector('svg'), range: row.querySelector('div span'),
             points: [...row.querySelectorAll('circle[data-observed]')].map(node => ({
@@ -607,6 +609,8 @@ function setupMethodPeriods() {
             for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.methodPeriod === preset));
             start.value = from; end.value = until;
             const first = xFor(from), last = xFor(until);
+            const width = Math.max(last - first, 984 * day / timeSpan);
+            const left = (first + last - width) / 2;
             for (const {row, svg, range, points} of rows) {
                 const visible = points.filter(point => point.date >= from && point.date <= until);
                 svg.style.visibility = visible.length ? '' : 'hidden';
@@ -614,7 +618,6 @@ function setupMethodPeriods() {
                 const low = Math.min(...visible.map(p => p.value)), high = Math.max(...visible.map(p => p.value));
                 const ys = visible.map(p => p.y), top = Math.min(...ys), bottom = Math.max(...ys);
                 const margin = Math.max((bottom - top) * .12, 1);
-                const left = Math.max(0, first - 8), width = Math.max(16, last - first + 16);
                 svg.setAttribute('viewBox', `${left} ${top - margin} ${width} ${Math.max(2 * margin, bottom - top + 2 * margin)}`);
                 const format = value => value.toLocaleString('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2});
                 range.textContent = `${format(low)} - ${format(high)} ${row.dataset.unit}`;

@@ -1488,8 +1488,8 @@
 .method-real-table th,.method-real-table td { padding:.85rem 1rem; vertical-align:middle; border-bottom:1px solid #e1eaf0; }
 .method-real-table thead th { color:#294e69; background:#e9f2f8; font-weight:600; }
 .method-real-table thead th:first-child { width:27%; }
-.method-real-table thead th:nth-child(2) { background:#edf5e6; color:#4e6d34; }
-.method-real-table thead th:nth-child(3) { background:#f9eded; color:#9b4e49; }
+.method-real-table thead .method-spy-up { background:#edf5e6; color:#4e6d34; }
+.method-real-table thead .method-spy-down { background:#f9eded; color:#9b4e49; }
 .method-real-table tbody th { color:#203548; font-weight:600; }
 .method-real-table tbody tr:last-child > * { border-bottom:0; }
 .method-direction { display:inline-flex; align-items:center; gap:.45rem; color:#38536a; line-height:1.35; }
@@ -1621,7 +1621,7 @@
 .method-cta-formulas .method-math-chunk { display:inline; white-space:nowrap; }
 
 .method-detail .method-distance-group {
-  display:grid; grid-template-rows:auto 1fr; min-width:0;
+  display:grid; grid-template-rows:auto 1fr; min-width:0; container-type:inline-size;
   border:1px solid #d5e5ef; border-radius:.75rem; background:#fff;
 }
 .method-distance-heading,.method-distance-result-heading {
@@ -1647,6 +1647,9 @@
   font-size:clamp(13px,1.25vw,18px); overflow-wrap:normal;
 }
 .method-distance-group .method-quant-row > strong > span { display:inline-block; white-space:nowrap; }
+.method-detail .method-distance-group .method-quant-row > .method-distance-spy-formula {
+  padding-inline:.3rem; font-size:clamp(6px,calc((100cqi - 38px) / 28.5),18px); white-space:nowrap;
+}
 .method-detail .method-distance-group .method-quant-row p,
 .method-detail .method-distance-total > p { margin:0; overflow-wrap:normal; }
 .method-detail .method-distance-total {
@@ -1730,11 +1733,10 @@
   .method-real-table tr { display:table-row; padding:0; margin:0; background:transparent; border:0; }
   .method-real-table th, .method-real-table td { display:table-cell; padding:.55rem .45rem; border-bottom:1px solid #e1eaf0; font-size:16px; vertical-align:middle; overflow-wrap:anywhere; }
   .method-real-table thead th:first-child { width:45%; }
-  .method-real-table thead th:nth-child(2) { background:#f9eded; color:#9b4e49; }
+  .method-real-table .method-spy-up { display:none; }
   .method-real-table td::before { content:none; }
 }
 
-.method-real-table thead th:nth-child(2) { background:#f9eded; color:#9b4e49; }
 
 /* Smaller methodology typography on phones */
 @media (max-width:640px) {

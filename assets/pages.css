@@ -1986,6 +1986,15 @@ main.stMain[data-page] { padding-block-start:calc(clamp(1.25rem,4vw,3rem) + 56px
   }
 }
 
+.method-features > .method-feature-cot br { display:none; }
+@media (max-width:620px) {
+  .stMain:has(.analog-board) .analog-method.method-design .method-steps .method-features > .method-feature-cot {
+    display:block; align-content:center; padding-inline:1px;
+    font-size:clamp(8px,2.6vw,12px); line-height:1.15; text-align:center; overflow-wrap:normal;
+  }
+  .method-features > .method-feature-cot br { display:inline; }
+}
+
 /* Keep group headings compact, especially in the three-column mobile layout. */
 .stMain:has(.analog-board) .method-design .method-features > strong { font-size:14px; }
 @media (max-width:620px) {
