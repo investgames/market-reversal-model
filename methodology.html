@@ -2,11 +2,11 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Методология подробно: Market Reversal Agent</title>
-<link rel="stylesheet" href="assets/dashboard.css?v=e68007197dc1">
-<link rel="stylesheet" href="assets/pages.css?v=e68007197dc1">
+<link rel="stylesheet" href="assets/dashboard.css?v=29ed720fc2e5">
+<link rel="stylesheet" href="assets/pages.css?v=29ed720fc2e5">
 
-<script defer src="assets/pages.js?v=0a04c1b45072"></script>
-<script defer src="assets/turn-periods.js?v=0a04c1b45072"></script>
+<script defer src="assets/pages.js?v=dbd6a303ccc2"></script>
+<script defer src="assets/turn-periods.js?v=dbd6a303ccc2"></script>
 </head><body class="stApp"><main class="stMain block-container static-stack" data-page="methodology" data-testid="stMainBlockContainer">
 <nav class="site-topbar" aria-label="Навигация и дата данных"><a class="detail-back dashboard-action" href="analogs.html#method-title" target="_self"><span class="action-arrow" aria-hidden="true">←</span> Назад</a><div class="site-data-date"><span class="calendar-icon" aria-hidden="true"></span><time datetime="2026-12-24">Данные на <b>24.12.2026</b></time><span class="date-fresh-icon" role="img" aria-label="Данные актуальны">✓</span></div></nav>
 <header class="hero spy-cover detail-cover"><div class="cover-top"><svg class="cover-logo" aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="14" width="5" height="8" rx="2"/><rect x="9.5" y="8" width="5" height="14" rx="2"/><rect x="17" y="2" width="5" height="20" rx="2"/></svg><div class="label">Market Reversal Agent</div></div><h1>Методология подробно</h1><p>Методы анализа данных, поиска исторических аналогов и построения сценариев SPY</p></header>
@@ -133,6 +133,7 @@
         </div>
         <div class="method-quant method-quant-distance">
           <div class="method-quant-heading"><span>КОЛИЧЕСТВЕННОЕ СРАВНЕНИЕ</span><h3>Из чего складывается расстояние</h3></div>
+          <p>Расстояние показывает различия текущего и исторического периодов. Нормированные разности траекторий и индикаторов возводятся в квадрат и усредняются по точкам. К ним добавляется квадрат нормированного различия длительности, после чего из суммы извлекается корень</p>
           <div class="method-distance-grid"><div class="method-distance-group"><h4>Показатели SPY</h4><div class="method-quant-row"><div><b>01</b><span>Траектория и длительность</span></div><strong>E<sub>SPY</sub> = среднее [ ((d<sub>ист</sub> − d<sub>тек</sub>) / s<sub>d</sub>)² ] + [ (L<sub>ист</sub> − L<sub>тек</sub>) / s<sub>L</sub> ]²</strong><p>d - глубина просадки в сопоставимой точке; L - длительность от пика в торговых сессиях; s<sub>d</sub> - масштаб нормализации глубины; s<sub>L</sub> - масштаб длительности</p></div></div>
           <div class="method-distance-group"><h4>Рыночные индикаторы</h4><div class="method-quant-row"><div><b>02</b><span>Сравнение индикаторов</span></div><strong>E<sub>j</sub> = среднее [ ((I<sub>ист</sub> − I<sub>тек</sub>) / s<sub>j</sub>)² ]</strong><p>Для COT Leveraged Funds, CTA, Fear &amp; Greed и VIX используется общая формула. s<sub>j</sub> - масштаб нормализации индикатора j</p></div></div></div>
           <div class="method-quant-row method-distance-total"><div><b>✓</b><span>Итог сравнения</span></div><h4>Общее расстояние</h4><strong>D = √(E<sub>SPY</sub> + Σ E<sub>j</sub>)</strong><p>E<sub>SPY</sub> - различия показателей SPY; E<sub>j</sub> - различия доступных рыночных индикаторов. Чем меньше D, тем ближе периоды</p></div>

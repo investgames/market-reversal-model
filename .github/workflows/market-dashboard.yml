@@ -3,7 +3,7 @@ name: Update market dashboard
 on:
   workflow_dispatch:
   schedule:
-    - cron: '30 13-18 * * 1-5' # Hourly checks after the earliest NYSE close
+    - cron: '25 13,16 * * 1-5' # Early and regular closes
       timezone: America/New_York
 
 permissions:
@@ -16,7 +16,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - name: Checkout private source
         uses: actions/checkout@v4
@@ -57,7 +57,16 @@ jobs:
         working-directory: source
         env:
           CFTC_APP_TOKEN: ${{ secrets.CFTC_APP_TOKEN }}
-        run: python -m src.automation refresh --archive ../data-archive --data-dir "$RUNNER_TEMP/market-data"
+        run: |
+          for attempt in 1 2 3; do
+            if python -m src.automation refresh --archive ../data-archive --data-dir "$RUNNER_TEMP/market-data"; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              sleep 600
+            fi
+          done
+          exit 1
 
       - name: Verify dashboard can be built
         if: github.event_name != 'schedule' || steps.timing.outputs.run == 'true'

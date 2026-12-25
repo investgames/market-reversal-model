@@ -906,7 +906,10 @@ main.stMain { margin-inline:auto; padding-top:clamp(1.25rem,4vw,3rem); }
 .turn-outcome, .bbg-card { border-width:1px; border-radius:.75rem; padding:.75rem; }
 .turn-outcome { container-type:inline-size; }
 .outcome-start { display:flex; flex-wrap:nowrap; align-items:baseline; gap:.2rem; }
-.outcome-start > span { min-width:0; white-space:nowrap; font-size:clamp(8px,6cqi,17px); letter-spacing:-.02em; }
+.outcome-start > span { min-width:0; font-size:clamp(14px,5cqi,17px); letter-spacing:-.02em; }
+@container (max-width:330px) {
+  .outcome-start { display:grid; gap:.3rem; }
+}
 .outcome-start strong { flex:none; font-size:clamp(11px,8cqi,30px); }
 .outcome-heading small, .outcome-heading b, .bbg-card > span { font-size:clamp(16px,1.2vw,20px); font-weight:700; line-height:1.2; }
 .outcome-heading small { color:var(--muted); }
