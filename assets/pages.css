@@ -1815,11 +1815,6 @@ main.stMain[data-page] { padding-block-start:calc(clamp(1.25rem,4vw,3rem) + 56px
     font-size:clamp(9px,2.5vw,12px); letter-spacing:-.02em; white-space:nowrap;
   }
 }
-/* Anchor period controls left and give forecast labels more room on larger screens. */
-@media (min-width:1200px) {
-  .st-key-turn_chart.static-stack > .turn-date-toolbar { justify-content:flex-start; align-self:flex-start; }
-  .st-key-turn_chart.static-stack .turn-date-presets { flex:0 1 auto; justify-content:flex-start; }
-}
 @media (min-width:761px) {
   .turn-plot-layout { grid-template-columns:minmax(0,1fr) clamp(170px,16vw,220px); }
   .turn-target-title { font-size:14px; }
@@ -1856,11 +1851,11 @@ main.stMain[data-page] { padding-block-start:calc(clamp(1.25rem,4vw,3rem) + 56px
 .drawdown-growth { display:flex; flex-direction:column; gap:.08rem; min-width:0; color:#52742c; }
 .drawdown-growth > span { font-size:clamp(13px,1vw,16px); line-height:1.2; }
 .drawdown-hero .drawdown-growth strong { color:#52742c; font-size:clamp(26px,3vw,40px); line-height:1.1; white-space:nowrap; }
-/* Distribute the period buttons evenly on tablets. */
-@media (min-width:641px) and (max-width:1250px) {
+/* Distribute the period buttons across the chart on tablets and desktops. */
+@media (min-width:641px) {
   .st-key-turn_chart > .turn-date-toolbar {
-    display:grid; grid-template-columns:repeat(10,minmax(0,1fr)) minmax(0,1.8fr);
-    gap:4px; width:100%; align-items:stretch; justify-content:start;
+    display:grid; grid-template-columns:repeat(10,minmax(0,1fr)) minmax(max-content,1.8fr);
+    gap:clamp(4px,.45vw,8px); width:100%; box-sizing:border-box; align-items:stretch;
   }
   .st-key-turn_chart .turn-date-presets { display:contents; }
   .st-key-turn_chart .turn-date-presets button,
@@ -1942,6 +1937,19 @@ main.stMain[data-page] { padding-block-start:calc(clamp(1.25rem,4vw,3rem) + 56px
 @media (max-width:640px) {
   .stMain[data-page="indicators"] .indicator-chart-reference { gap:.35rem; }
   .stMain[data-page="indicators"] .indicator-chart-reference > span { padding:.45rem .5rem; }
+}
+
+/* Keep the COT explanation and percentile legend readable in narrow panels. */
+.stMain[data-page="indicators"] .st-key-comparison-intro-plot-fund_ratio #cot-scale-title {
+  display:block;
+}
+.stMain[data-page="indicators"] .st-key-comparison-intro-plot-fund_ratio .indicator-chart-reference > span {
+  white-space:normal; line-height:1.45;
+}
+@media (max-width:560px) {
+  .stMain[data-page="indicators"] .st-key-comparison-intro-plot-fund_ratio .indicator-chart-reference {
+    grid-template-columns:minmax(0,1fr);
+  }
 }
 
 /* Label the three indicator groups without changing their order. */

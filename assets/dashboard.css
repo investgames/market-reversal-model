@@ -1539,14 +1539,22 @@
   .method-real-row > div { flex-wrap:wrap; gap:.3rem .6rem; }
 }
 
-.method-period-toolbar { display:grid; gap:.5rem; min-width:0; }
-.method-periods { display:flex; flex-wrap:wrap; gap:.35rem; }
+.method-period-toolbar { display:grid; gap:.4rem; min-width:0; container-type:inline-size; }
+.method-periods {
+  display:grid; grid-template-columns:minmax(0,1.25fr) repeat(6,minmax(0,1fr)) repeat(3,minmax(0,1.25fr)) minmax(max-content,1.6fr);
+  gap:clamp(1px,.35cqi,5px); min-width:0;
+}
 .method-periods button,.method-custom-dates button { min-height:40px; padding:.35rem .7rem; border:1px solid #a9bfd3; border-radius:.65rem; background:#fff; color:#234e78; font-family:inherit; font-size:16px; font-weight:600; line-height:1.2; cursor:pointer; }
+.method-periods button {
+  min-width:0; min-height:34px; padding:.15rem 0; border-radius:.4rem;
+  font-size:clamp(9px,3.8cqi,14px); white-space:nowrap;
+}
+.method-periods .method-dates-toggle { padding-inline:.2em; }
 .method-periods button[aria-pressed="true"] { background:#dcebf7; border-color:#426eaa; }
 .method-custom-dates:not([hidden]) { display:flex; flex-wrap:wrap; align-items:end; gap:.6rem; }
 .method-custom-dates label { display:grid; gap:.25rem; color:#38536a; font-size:16px; }
 .method-custom-dates input { min-height:40px; max-width:100%; padding:.35rem; border:1px solid #a9bfd3; border-radius:.5rem; font:inherit; }
-@media (max-width:640px) { .method-periods { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.3rem; } .method-periods button { min-width:0; min-height:52px; padding:.3rem .1rem; font-size:16px; } .method-periods .method-dates-toggle { grid-column:1 / -1; min-height:52px; } .method-custom-dates:not([hidden]) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); } .method-custom-dates button { grid-column:1 / -1; min-height:52px; } }
+@media (max-width:640px) { .method-custom-dates:not([hidden]) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); } .method-custom-dates button { grid-column:1 / -1; min-height:52px; } }
 
 /* Methodology layout on small phones and tablets */
 @media (max-width:1100px) {
@@ -1565,16 +1573,6 @@
   .method-detail p, .method-detail-card p { font-size:18px; line-height:1.4; }
   .method-detail-inputs .method-input-card, .method-detail-inputs .method-cta-card, .method-detail-inputs .method-indicator-card { padding:.8rem; }
   .method-cta-indicator-scale .method-indicator-ends { gap:.3rem; font-size:16px; }
-  .method-periods button { min-width:0; }
-}
-
-/* Keep the methodology period selector aligned and compact */
-@media (min-width:641px) {
-  .method-periods { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)) minmax(110px,1.9fr); gap:.3rem; }
-  .method-periods button { min-width:0; padding:.35rem .1rem; white-space:nowrap; }
-}
-@media (max-width:640px) {
-  .method-periods .method-dates-toggle { grid-column:1 / -1; }
 }
 
 /* Consistent calculation blocks for COT and CTA */
@@ -1600,17 +1598,6 @@
 .method-period-years { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.2rem; }
 .method-period-years span { min-width:0; padding:.2rem .1rem; text-align:center; font-size:clamp(14px,1vw,16px); }
 
-/* Compact phone period controls */
-@media (max-width:640px) {
-  .method-periods { grid-template-columns:repeat(6,minmax(0,1fr)); gap:.25rem; }
-  .method-periods .method-dates-toggle { grid-column:span 2; padding:.2rem; line-height:1.05; }
-}
-
-@media (max-width:360px) {
-  .method-periods { grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.25fr) repeat(2,minmax(0,1fr)); }
-  .method-periods button { padding-left:0; padding-right:0; letter-spacing:-.25px; }
-}
-
 /* Keep zoomed paths inside their charts and observation targets invisible */
 .method-real-row svg { overflow:hidden; }
 .method-real-row circle:hover { opacity:0; }
@@ -1633,18 +1620,67 @@
 
 .method-cta-formulas .method-math-chunk { display:inline; white-space:nowrap; }
 
-.method-distance-group { display:grid; align-content:start; gap:.55rem; min-width:0; }
-.method-detail .method-distance-group h4 { margin:0; color:#162f4b; font-size:17px; font-weight:700; }
-.method-distance-total { margin-top:.55rem; }
-@media (max-width:760px) { .method-detail .method-distance-group h4 { font-size:18px; } }
-
-.method-distance-group { padding:.85rem; border:1px solid #d5e5ef; border-radius:.7rem; background:#fff; }
-.method-distance-group .method-quant-row { background:#f6f9fc; }
-
-.method-distance-total { margin-top:.8rem; padding:1rem 1.15rem; background:#e4f0f7; border:1px solid #b5d3e5; border-left:4px solid #426eaa; }
-.method-detail .method-distance-total h4 { margin:0; color:#162f4b; font-size:19px; }
-.method-distance-total > strong { font-size:clamp(20px,1.8vw,25px); }
-@media (max-width:760px) { .method-distance-total { padding:.85rem; } .method-distance-total > strong { font-size:20px; } }
+.method-detail .method-distance-group {
+  display:grid; grid-template-rows:auto 1fr; min-width:0;
+  border:1px solid #d5e5ef; border-radius:.75rem; background:#fff;
+}
+.method-distance-heading,.method-distance-result-heading {
+  display:flex; align-items:center; gap:.55rem; min-width:0;
+}
+.method-distance-heading {
+  background:#e4eff8; border-bottom:1px solid #d5e5ef; border-radius:.7rem .7rem 0 0;
+  padding:.55rem .75rem;
+}
+.method-distance-heading svg,.method-distance-result-heading svg {
+  flex:none; width:1.55rem; height:1.55rem; fill:none; stroke:#739337; stroke-width:2;
+  stroke-linecap:round; stroke-linejoin:round;
+}
+.method-detail .method-distance-heading h4,.method-detail .method-distance-result-heading h4 {
+  margin:0; color:#162f4b; font-size:clamp(15px,1.35vw,21px); line-height:1.25;
+}
+.method-distance-group .method-quant-row {
+  align-content:start; gap:.5rem; border:0; background:none; padding:.65rem .75rem .75rem;
+}
+.method-detail .method-distance-group .method-quant-row > strong {
+  justify-self:start; max-width:100%; box-sizing:border-box; padding:.4rem .55rem;
+  background:#edf5df; border-radius:.5rem; color:#162f4b;
+  font-size:clamp(13px,1.25vw,18px); overflow-wrap:normal;
+}
+.method-distance-group .method-quant-row > strong > span { display:inline-block; white-space:nowrap; }
+.method-detail .method-distance-group .method-quant-row p,
+.method-detail .method-distance-total > p { margin:0; overflow-wrap:normal; }
+.method-detail .method-distance-total {
+  display:grid; grid-template-columns:minmax(0,1fr); align-items:center; justify-items:start; gap:.55rem;
+  position:relative; margin-top:.5rem; padding:.7rem .75rem; background:#f0f6e8;
+  border:1px solid #dbe8cd; border-radius:.75rem;
+}
+.method-distance-total::before {
+  content:""; position:absolute; inset:auto 0 calc(100% + .5rem); border-top:1px solid #d5e5ef;
+}
+.method-distance-result-heading svg { width:2rem; height:2rem; }
+.method-distance-result-heading span { color:#405864; font-size:clamp(13px,1.05vw,16px); font-weight:700; }
+.method-detail .method-distance-total > strong {
+  padding:.45rem .7rem; border-radius:.6rem; background:#dcebf7; color:#162f4b;
+  font-size:clamp(19px,2vw,29px); line-height:1.25; white-space:nowrap;
+}
+@media (min-width:761px) {
+  .method-detail .method-distance-group {
+    grid-row:span 4; grid-template-rows:subgrid; row-gap:0;
+  }
+  .method-distance-group .method-quant-row {
+    grid-row:span 3; grid-template-rows:subgrid;
+  }
+  .method-detail .method-distance-total { grid-template-columns:auto minmax(0,1fr); }
+  .method-distance-total > p { grid-column:1 / -1; }
+}
+@media (min-width:1050px) {
+  .method-detail .method-distance-total {
+    grid-template-columns:auto auto minmax(0,1fr); column-gap:clamp(.65rem,1.5vw,1.3rem);
+  }
+  .method-detail .method-distance-total > p {
+    grid-column:auto; border-inline-start:1px solid #c8d8a9; padding-inline-start:1rem;
+  }
+}
 
 .method-cta-formulas strong.method-cta-one-line { white-space:nowrap; overflow-x:auto; overflow-y:hidden; font-size:clamp(12px,.85vw,16px); }
 @media (max-width:760px) { .method-cta-formulas strong.method-cta-one-line { font-size:clamp(12px,3.8vw,16px); } }
@@ -1674,22 +1710,18 @@
   .method-positioning-pair .method-indicator-section, .method-indicator-section,
   .method-positioning-pair .method-cta-card > .method-indicator-section { padding:.4rem 0; gap:.15rem; }
   .method-quant, .method-real-chart, .method-real-comparison { padding:.55rem; border-radius:.65rem; }
-  .method-distance-group, .method-distance-total, .method-detail-formula { padding:.55rem; }
+  .method-detail-formula { padding:.55rem; }
   .method-real-row { padding:.35rem 0; gap:.25rem; }
   .method-real-row svg { height:72px; }
   .method-real-price svg { height:112px; }
   .method-real-row .method-color-legend { gap:.25rem .7rem; font-size:16px; }
   .method-real-table tr { padding:.55rem; margin-bottom:.35rem; gap:.3rem; }
   .method-real-table td { gap:.2rem; }
-  .method-periods button, .method-periods .method-dates-toggle, .method-custom-dates button { min-height:52px; }
   .method-positioning-pair .method-cta-formulas .method-quant-formula strong.method-cta-one-line { font-size:16px; }
 }
 
 /* Compact phone chart controls and legends */
 @media (max-width:640px) {
-  .method-periods { grid-template-columns:repeat(4,minmax(0,1fr)); gap:.25rem; }
-  .method-periods button, .method-periods .method-dates-toggle { min-height:52px; font-size:16px; white-space:nowrap; }
-  .method-periods .method-dates-toggle { grid-column:span 2; }
   .method-real-row .method-color-legend { width:100%; min-width:0; display:flex; flex-wrap:nowrap; overflow-x:auto; gap:.3rem .7rem; }
   .method-real-row .method-color-legend li { flex:0 0 auto; white-space:nowrap; }
   .method-real-table { display:table; width:100%; border:1px solid #d5e4ee; overflow:hidden; table-layout:fixed; }
@@ -1730,4 +1762,84 @@
   .method-detail .method-normalization-card p { font-size:13px; line-height:1.3; overflow-wrap:anywhere; }
   .method-normalization .method-quant-heading h3 { font-size:16px; line-height:1.2; }
   .method-normalization .method-quant-heading > span { font-size:11px; }
+}
+
+/* Similarity calculation on the analogs page */
+.method-design .similarity-layout {
+  display:grid; gap:.7rem; min-width:0; color:#203548; line-height:1.4;
+  container-type:inline-size; font-size:clamp(14px,1.55vw,18px);
+}
+.method-design :is(.similarity-step > .method-stage, .similarity-layout *) {
+  overflow-wrap:normal; word-break:normal; hyphens:manual;
+}
+.method-design .similarity-layout p { margin:0; }
+.similarity-lead {
+  display:grid; grid-template-columns:minmax(max-content,2fr) minmax(0,3fr); gap:.8rem; align-items:center;
+}
+.method-design .similarity-lead .method-formula-card {
+  display:grid; align-items:center; min-width:0; padding:.65rem .8rem;
+  border:1px solid #b5d3e5; border-radius:.65rem; background:#e4f0fb; color:#163858;
+}
+.method-design .similarity-lead .method-formula-card strong {
+  font-size:clamp(11px,min(4.85cqi,12px + 1vw),23px); white-space:nowrap; overflow-wrap:normal;
+}
+.similarity-lead > p { border-inline-start:2px solid #b5d3e5; padding-inline-start:.8rem; }
+.similarity-components { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
+.similarity-component {
+  display:grid; grid-template-columns:clamp(2.5rem,5vw,5rem) minmax(0,1fr); align-items:start;
+  gap:.65rem; padding:.75rem; min-width:0; border:1px solid #b5d3e5;
+  border-radius:.7rem; background:#f6fafc;
+}
+.similarity-component > div { min-width:0; padding-inline-start:.65rem; border-inline-start:1px solid #b5d3e5; }
+.method-design .similarity-component h4 {
+  margin:0 0 .4rem; padding:0; font-size:clamp(14px,2.1cqi,20px); line-height:1.25; color:#163858;
+}
+.similarity-icon { display:block; width:100%; align-self:center; }
+.similarity-icon-axis,.similarity-icon-line,.similarity-icon-trend {
+  fill:none; stroke:#234e78; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
+}
+.similarity-icon-fill { fill:#c8d8a9; }
+.similarity-icon-bars { fill:#b5d3e5; }
+.similarity-icon-trend { stroke:#759440; stroke-width:3; }
+.similarity-indicators { width:100%; border-collapse:collapse; table-layout:auto; font-size:clamp(13px,2.2cqi,17px); }
+.similarity-indicators th,.similarity-indicators td {
+  border:1px solid #d5e4ee; padding:.3rem .4rem; text-align:left; vertical-align:top;
+}
+.similarity-indicators th { background:#e4f0fb; color:#163858; white-space:nowrap; }
+.similarity-indicators td { background:#fff; }
+.method-design .similarity-takeaway,.method-design .similarity-layout .method-selection {
+  display:flex; align-items:center; gap:.65rem; padding:.55rem .75rem; border-radius:.65rem;
+}
+.method-design .similarity-takeaway { background:#e4f0fb; color:#163858; font-weight:700; }
+.similarity-takeaway > span { flex:none; color:#52752a; font-size:1.25em; }
+.method-design .similarity-step .similarity-layout p.method-selection {
+  border:0; background:#eef5e5; color:#31552d; font-size:inherit;
+}
+.similarity-calendar {
+  box-sizing:border-box; position:relative; flex:none; width:1.25rem; height:1.15rem; border:2px solid #648638;
+  border-radius:.2rem; background:linear-gradient(to bottom,transparent 30%,#648638 30% 42%,transparent 42%);
+}
+.similarity-calendar::before,.similarity-calendar::after {
+  content:""; position:absolute; top:-.28rem; width:2px; height:.35rem; background:#648638;
+}
+.similarity-calendar::before { left:.2rem; }
+.similarity-calendar::after { right:.2rem; }
+@container (max-width:52rem) {
+  .similarity-lead { grid-template-columns:minmax(0,1fr); gap:.45rem; }
+  .similarity-lead > p { padding:0; border:0; }
+}
+@container (max-width:48rem) {
+  .similarity-component { grid-template-columns:minmax(0,1fr); grid-template-rows:auto 1fr; }
+  .similarity-component > div { padding:0; border:0; }
+  .similarity-icon { width:2.65rem; }
+}
+@container (max-width:34rem) {
+  .similarity-components { grid-template-columns:minmax(0,1fr); gap:.45rem; }
+  .similarity-component { gap:.4rem; padding:.55rem; }
+  .similarity-icon { width:2.4rem; }
+}
+@media (max-width:640px) {
+  .method-design .similarity-step > .method-stage { display:contents; }
+  .similarity-step .method-stage > b { grid-column:2; align-self:center; }
+  .method-design .similarity-layout { grid-column:1 / -1; gap:.5rem; }
 }
